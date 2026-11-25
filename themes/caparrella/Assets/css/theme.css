@@ -1,0 +1,411 @@
+/*
+ * Theme "Caparrella" (child of "default"): the school's identity with a professional, modern
+ * finish (the owner's design reference, docs/design/reference-home-sections.webp): the logo's
+ * violet blue (deeper, for contrast), its green only in small accents (title bars, the active menu
+ * item, the current slide), slate greys, light sections, a horizontal menu, a blue-tinted hero carousel with a wavy edge,
+ * icon quick links, photos of the same size. Loaded after the parent's stylesheets and the vendored
+ * fonts; colours through CSS custom properties (light and dark). The primary colour and the top
+ * bar's colour (--cap-topbar-bg) are theme options.
+ */
+:root {
+    --cap-blue: var(--bs-primary, #4553a8);
+    --cap-blue-soft: #eceefb;
+    --cap-blue-logo: #6c7acc;
+    --cap-blue-deep: #1b1f4d;
+    --cap-green: #1fb974;
+    --cap-ink: #0f172a;
+    --cap-heading: #16213e;
+    --cap-text: #475569;
+    --cap-muted: #64748b;
+    --cap-line: #e2e8f0;
+    --cap-surface: #f5f7fb;
+    --cap-topbar-bg: #161a36;
+    --cap-topbar-text: #cbd5e1;
+    --cap-footer-bg: #161a36;
+    --cap-footer-text: #cbd5e1;
+    --cap-radius: 1rem;
+    --cap-shadow: 0 .35rem 1.5rem rgba(15, 23, 42, .08);
+    --cap-shadow-hover: 0 1rem 2.25rem rgba(15, 23, 42, .14);
+    --cap-heading-font: "Montserrat Variable", Montserrat, "Open Sans Variable", Helvetica, Arial, sans-serif;
+    --cap-body-font: "Open Sans Variable", "Open Sans", Helvetica, Arial, sans-serif;
+    --cap-topbar-font: Abel, "Arial Narrow", Helvetica, Arial, sans-serif;
+}
+
+/* Dark mode: text in the school's violet blue is lightened (the parent darkens it for light
+   backgrounds), so links and the active menu item keep WCAG AA contrast on the dark page. */
+[data-bs-theme=dark] .theme-caparrella { --kp-primary-text: color-mix(in srgb, var(--bs-primary) 40%, #fff); }
+[data-bs-theme=dark] .theme-caparrella .site-menu-panel .nav-link.active,
+[data-bs-theme=dark] .theme-caparrella .site-menu-panel .nav-link:hover,
+[data-bs-theme=dark] .theme-caparrella .site-menu-panel .nav-link[aria-expanded=true] { color: var(--kp-primary-text); }
+
+[data-bs-theme=dark] {
+    --cap-blue-soft: rgba(124, 136, 214, .18);
+    --cap-heading: #e2e8f0;
+    --cap-text: #cbd5e1;
+    --cap-muted: #94a3b8;
+    --cap-line: #1e293b;
+    --cap-surface: #111827;
+    --cap-footer-bg: #0d0f22;
+}
+
+/* ---- Type ---- */
+.theme-caparrella {
+    font-family: var(--cap-body-font);
+    color: var(--cap-text);
+    background: var(--bs-body-bg);
+}
+.theme-caparrella h1,
+.theme-caparrella h2,
+.theme-caparrella h3,
+.theme-caparrella h4,
+.theme-caparrella .h1,
+.theme-caparrella .h2,
+.theme-caparrella .h5,
+.theme-caparrella .card-title {
+    font-family: var(--cap-heading-font);
+    color: var(--cap-heading);
+    letter-spacing: -.01em;
+}
+.theme-caparrella .site-main a:not(.btn):not(.kp-link-item):not(.nav-link) { color: var(--kp-primary-text, var(--cap-blue)); }
+
+/* Section titles: a bold heading with a short accent bar above it. */
+.theme-caparrella .kp-section-header { max-width: 52rem; margin-bottom: 2rem !important; }
+.theme-caparrella .kp-section-title {
+    position: relative;
+    padding-top: 1rem;
+    font-size: clamp(1.35rem, 1.1rem + 1vw, 1.9rem);
+    font-weight: 800;
+}
+.theme-caparrella .kp-section-title::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3rem;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--cap-green);
+}
+.theme-caparrella .kp-section-header.text-center .kp-section-title::before { left: 50%; transform: translateX(-50%); }
+
+/* Every other section on a light surface, as in the reference. */
+.theme-caparrella section[data-section-type]:nth-of-type(even):not(.kp-bg-dark):not(.kp-bg-primary):not(.kp-bg-image) { background: var(--cap-surface); }
+
+/* ---- Top bar ---- */
+.site-topbar {
+    background: var(--cap-topbar-bg);
+    color: var(--cap-topbar-text);
+    font-family: var(--cap-topbar-font);
+    font-size: .95rem;
+    letter-spacing: .01em;
+}
+.site-topbar a,
+.site-topbar .site-topbar-item { color: var(--cap-topbar-text); text-decoration: none; }
+.site-topbar a:hover,
+.site-topbar a:focus-visible { color: #fff; }
+.site-topbar .site-topbar-email { color: #fff; font-weight: 700; }
+.site-topbar-social { list-style: none; padding: 0; }
+.site-topbar-social a { font-size: 1.05rem; line-height: 1; opacity: .85; }
+.site-topbar-social a:hover { opacity: 1; }
+/* ---- Header: white, sticky, horizontal menu from xl, side panel below ---- */
+/* The top bar and the menu bar are wider than the page's container (session 58): the logo near
+   the left edge and the account link and switches near the right one leave the menu more room;
+   capped on very wide screens so the two ends do not drift apart. */
+.site-bar-container {
+    width: 100%;
+    max-width: 1760px;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 2.5vw, 2.5rem);
+}
+.theme-caparrella .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    border-bottom: 1px solid var(--cap-line);
+    box-shadow: 0 2px 18px rgba(15, 23, 42, .06);
+}
+.theme-caparrella .site-header .navbar { padding-block: .6rem; }
+.theme-caparrella .brand-logo { height: 4.25rem; max-height: none; width: auto; }
+/* The account link and the switches at the end of the menu bar (side panel below xl, session 58). */
+.site-menu-tools .navbar-nav { flex-direction: row; margin: 0 !important; }
+.site-menu-tools .nav-link,
+.site-menu-tools .btn-link { color: var(--cap-heading) !important; font-weight: 600; }
+.site-menu-tools .nav-link:hover,
+.site-menu-tools .nav-link:focus-visible,
+.site-menu-tools .btn-link:hover,
+.site-menu-tools .btn-link:focus-visible { color: var(--cap-blue) !important; }
+@media (min-width: 1200px) {
+    .site-menu-tools { padding-left: .5rem; border-left: 1px solid var(--cap-line); }
+    .site-menu-tools .nav-link,
+    .site-menu-tools .btn-link { padding: .45rem .4rem !important; font-size: .85rem; }
+}
+.site-menu-button {
+    color: var(--cap-heading);
+    font-family: var(--cap-heading-font);
+    font-weight: 700;
+}
+.site-menu-button .bi { font-size: 1.6rem; color: var(--cap-blue); }
+.site-menu-panel .offcanvas-title { font-family: var(--cap-heading-font); color: var(--cap-heading); font-weight: 800; }
+.site-menu-panel .public-menu { flex-direction: column; width: 100%; margin: 0 !important; }
+.site-menu-panel .offcanvas-body > * { flex: 0 0 auto; }
+.site-menu-panel .nav-link {
+    font-family: var(--cap-heading-font);
+    font-weight: 700;
+    color: var(--cap-heading);
+}
+@media (max-width: 1199.98px) {
+    .site-menu-panel .nav-link { padding-block: .6rem; border-bottom: 1px solid var(--cap-line); }
+    .site-menu-panel .dropdown-menu { position: static; border: 0; box-shadow: none; padding-left: .75rem; }
+}
+@media (min-width: 1200px) {
+    .theme-caparrella .site-header .navbar { flex-wrap: nowrap; }
+    .site-menu-panel { flex: 1 1 auto; min-width: 0; }
+    .site-menu-panel .offcanvas-body { flex-grow: 1; justify-content: flex-end; }
+    .site-menu-panel .public-menu { flex-direction: row; width: auto; }
+    .site-menu-panel .nav-link {
+        padding: .45rem .42rem !important;
+        font-size: .74rem;
+        letter-spacing: .04em;
+        white-space: nowrap;
+        text-transform: uppercase;
+        border-radius: .5rem;
+    }
+    .site-menu-panel .nav-link:hover,
+    .site-menu-panel .nav-link.active,
+    .site-menu-panel .nav-link[aria-expanded=true] { color: var(--cap-blue); background: var(--cap-blue-soft); }
+    /* The current page: a short green line under its item (the logo's green, sparingly). */
+    .site-menu-panel .public-menu > .nav-item > .nav-link.active { position: relative; }
+    .site-menu-panel .public-menu > .nav-item > .nav-link.active::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: .1rem;
+        width: 1.25rem;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--cap-green);
+        transform: translateX(-50%);
+    }
+    .site-menu-panel .dropdown-menu {
+        border: 0;
+        border-radius: .75rem;
+        box-shadow: var(--cap-shadow-hover);
+        padding: .5rem;
+    }
+    .site-menu-panel .dropdown-item { border-radius: .5rem; font-size: .9rem; padding: .45rem .75rem; }
+}
+.site-header-cta { white-space: nowrap; }
+
+/* ---- Buttons ---- */
+.theme-caparrella .btn { border-radius: .6rem; font-weight: 600; }
+.theme-caparrella .btn-sm { padding: .35rem .9rem; }
+
+/* ---- Search in the header bar (xl): a magnifier; its click focuses the field, which opens over the menu ---- */
+.theme-caparrella .site-search-inline { position: relative; width: 2.5rem; height: 2.5rem; flex: 0 0 auto; }
+.theme-caparrella .site-search-icon {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    color: var(--cap-heading);
+    font-size: 1.15rem;
+    cursor: pointer;
+}
+.theme-caparrella .site-search-icon:hover { color: var(--cap-blue); background: var(--cap-blue-soft); }
+.theme-caparrella .site-search-inline .form-control {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0 2.6rem 0 1rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    font-size: .9rem;
+    opacity: 0;
+    transition: width .2s ease, opacity .15s ease, box-shadow .2s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+    .theme-caparrella .site-search-inline .form-control { transition: none; }
+}
+.theme-caparrella .site-search-inline .form-control::-webkit-search-cancel-button { display: none; }
+/* Open: on focus (the magnifier's click, or Tab) and while it holds text. */
+.theme-caparrella .site-search-inline:focus-within .form-control,
+.theme-caparrella .site-search-inline .form-control:not(:placeholder-shown) {
+    width: min(20rem, 60vw);
+    z-index: 5;
+    opacity: 1;
+    background: var(--bs-body-bg);
+    border-color: var(--cap-blue);
+    box-shadow: 0 .5rem 1.5rem rgba(15, 23, 42, .12), 0 0 0 .2rem rgba(69, 83, 168, .18);
+}
+.theme-caparrella .site-search-inline:focus-within .site-search-icon,
+.theme-caparrella .site-search-inline:has(.form-control:not(:placeholder-shown)) .site-search-icon { color: var(--cap-blue); background: transparent; pointer-events: none; }
+
+/* ---- Hero carousel (the old slider): blue-tinted photos, same height, wavy bottom edge ---- */
+.theme-caparrella section[data-section-type="pages.carousel"] { position: relative; padding-block: 0 !important; overflow: hidden; }
+.theme-caparrella section[data-section-type="pages.carousel"] > .kp-section-inner { padding-inline: 0; }
+.theme-caparrella .kp-carousel-slide:not(:has(.kp-hero-body)) {
+    display: block;
+    min-height: 0;
+    aspect-ratio: 3 / 1;
+    background: linear-gradient(120deg, var(--cap-blue-deep) 0%, var(--cap-blue) 70%, var(--cap-blue-logo) 100%);
+}
+.theme-caparrella .kp-carousel-slide:not(:has(.kp-hero-body)) .kp-hero-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    mix-blend-mode: luminosity;
+    opacity: .55;
+    filter: contrast(1.1);
+}
+.theme-caparrella .kp-carousel-slide:not(:has(.kp-hero-body)) .kp-hero-overlay {
+    display: block;
+    z-index: 0;
+    background: linear-gradient(0deg, rgba(27, 31, 77, .45) 0%, rgba(27, 31, 77, 0) 55%);
+}
+.theme-caparrella section[data-section-type="pages.carousel"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: clamp(1.5rem, 4vw, 3.5rem);
+    background-color: var(--kp-page-bg, var(--bs-body-bg));
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'%3E%3Cpath d='M0 64c180 40 360 56 540 40S900 24 1080 24s300 32 360 48v48H0z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'%3E%3Cpath d='M0 64c180 40 360 56 540 40S900 24 1080 24s300 32 360 48v48H0z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    pointer-events: none;
+    z-index: 2;
+}
+/* Controls: always in the same place, above the wave, never over a different-sized image. */
+.theme-caparrella section[data-section-type="pages.carousel"] .kp-carousel-controls:not([hidden]) {
+    bottom: clamp(2rem, 5vw, 4.25rem);
+    z-index: 3;
+    background: rgba(15, 23, 42, .45);
+    backdrop-filter: blur(6px);
+    border-radius: 999px;
+}
+.theme-caparrella section[data-section-type="pages.carousel"] .kp-carousel-controls .btn { background: rgba(255, 255, 255, .9); border: 0; border-radius: 999px; }
+.theme-caparrella section[data-section-type="pages.carousel"] .kp-carousel-dot[aria-pressed=true]::after { background: var(--cap-green); border-color: var(--cap-green); }
+
+/* ---- Quick links with icons (the old banners): icons in soft blue circles ---- */
+.theme-caparrella .kp-links-icons .kp-link-item {
+    padding: 1.25rem .75rem;
+    font-family: var(--cap-heading-font);
+    font-size: .95rem;
+    color: var(--cap-heading);
+    border-radius: var(--cap-radius);
+    transition: background-color .2s ease, transform .2s ease;
+}
+.theme-caparrella .kp-links-icons .kp-link-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.25rem;
+    height: 4.25rem;
+    border-radius: 50%;
+    font-size: 1.85rem;
+    color: var(--cap-blue);
+    background: var(--cap-blue-soft);
+    transition: background-color .2s ease, color .2s ease;
+}
+.theme-caparrella .kp-links-icons a.kp-link-item:hover { background: var(--bs-body-bg); transform: translateY(-3px); box-shadow: var(--cap-shadow); }
+.theme-caparrella .kp-links-icons a.kp-link-item:hover .kp-link-icon { background: var(--cap-blue); color: #fff; }
+
+/* ---- Cards: rounded, soft shadow, photos of the same size ---- */
+.theme-caparrella .kp-card {
+    border: 0;
+    border-radius: var(--cap-radius);
+    overflow: hidden;
+    box-shadow: var(--cap-shadow) !important;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.theme-caparrella .kp-card:hover,
+.theme-caparrella .kp-card:focus-within { transform: translateY(-4px); box-shadow: var(--cap-shadow-hover) !important; }
+.theme-caparrella .kp-card .card-title { font-size: 1.05rem; font-weight: 700; }
+.theme-caparrella .kp-card .card-body { padding: 1.25rem 1.25rem 1.5rem; }
+.theme-caparrella .kp-card-image,
+.theme-caparrella .news-card-cover {
+    aspect-ratio: 16 / 10;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    object-position: center;
+}
+/* Pictures of the content cards (studies, cycles…): a calm, uniform blue tone; colour on hover. */
+.theme-caparrella section[data-section-type="pages.cards"] .kp-card { background: var(--cap-blue); }
+.theme-caparrella section[data-section-type="pages.cards"] .kp-card .card-body { background: var(--bs-body-bg); }
+.theme-caparrella section[data-section-type="pages.cards"] .kp-card-image { mix-blend-mode: luminosity; opacity: .9; transition: opacity .25s ease; }
+.theme-caparrella section[data-section-type="pages.cards"] .kp-card:hover .kp-card-image,
+.theme-caparrella section[data-section-type="pages.cards"] .kp-card:focus-within .kp-card-image { mix-blend-mode: normal; opacity: 1; }
+
+/* News: every cover the same size (cards and rows), the post's own cover not too tall. */
+.theme-caparrella .news-card { border: 0; border-radius: var(--cap-radius); overflow: hidden; box-shadow: var(--cap-shadow); }
+.theme-caparrella .kp-news-row-image { width: 10rem; aspect-ratio: 16 / 10; height: auto; object-fit: cover; }
+.theme-caparrella .news-cover { width: 100%; max-height: 28rem; object-fit: cover; border-radius: var(--cap-radius); }
+
+/* Logos row: calm, aligned, coloured on hover. */
+.theme-caparrella .kp-logo-image { max-height: 3.5rem; filter: grayscale(1); opacity: .75; transition: filter .2s ease, opacity .2s ease; }
+.theme-caparrella .kp-logo-link:hover .kp-logo-image { filter: none; opacity: 1; }
+
+/* Embeds and rich text. */
+.theme-caparrella .kp-embed { border-radius: var(--cap-radius); overflow: hidden; }
+.theme-caparrella .kp-rich-text,
+.theme-caparrella .site-main article { line-height: 1.7; }
+.theme-caparrella .kp-rich-text img { border-radius: .75rem; }
+
+/* ---- Footer: dark, as in the reference ---- */
+.theme-caparrella .site-footer {
+    background: var(--cap-footer-bg) !important;
+    color: var(--cap-footer-text);
+    padding-block: 3.5rem 2rem !important;
+    border-top: 0 !important;
+}
+.theme-caparrella .site-footer a,
+.theme-caparrella .site-footer .link-secondary { color: var(--cap-footer-text) !important; text-decoration: none; }
+.theme-caparrella .site-footer a:hover { color: #fff !important; text-decoration: underline; }
+.theme-caparrella .site-footer-column h2,
+.theme-caparrella .site-footer .site-footer-heading {
+    color: #fff;
+    font-size: .8rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+}
+.theme-caparrella .site-footer .text-body-secondary { color: #a8afd3 !important; }
+.theme-caparrella .site-footer .border-top { border-color: rgba(255, 255, 255, .1) !important; }
+
+/* ---- Phones ---- */
+@media (max-width: 767.98px) {
+    .site-topbar .site-topbar-item { display: none; }
+    .theme-caparrella .brand-logo { height: 3.25rem; }
+    /* The whole banner stays visible (the old slides carry text); the controls go below it. */
+    .theme-caparrella section[data-section-type="pages.carousel"]::after { display: none; }
+    .theme-caparrella section[data-section-type="pages.carousel"] .kp-carousel-controls:not([hidden]) {
+        position: static;
+        transform: none;
+        width: fit-content;
+        margin: .6rem auto 0;
+        background: transparent;
+        backdrop-filter: none;
+    }
+    .theme-caparrella section[data-section-type="pages.carousel"] .kp-carousel-controls .btn { background: var(--cap-blue-soft); color: var(--cap-blue); }
+    .theme-caparrella section[data-section-type="pages.carousel"] .kp-carousel-dot::after { border-color: var(--cap-blue); }
+    .theme-caparrella section[data-section-type="pages.carousel"] .kp-carousel-dot[aria-pressed="true"]::after { background: var(--cap-green); border-color: var(--cap-green); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-caparrella .kp-card,
+    .theme-caparrella .kp-links-icons .kp-link-item,
+    .theme-caparrella .kp-logo-image { transition: none; }
+    .theme-caparrella .kp-card:hover,
+    .theme-caparrella .kp-card:focus-within,
+    .theme-caparrella .kp-links-icons a.kp-link-item:hover { transform: none; }
+}

@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to kpEdu are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The version of the inherited
+Core is `Modules\Core\Config\Version::CORE` (kpskeletor's); each module has its own version in its
+manifest.
+
+## [Unreleased]
+
+### Added
+
+- kpEdu starts from **kpskeletor 1.1.0** (`c5ff670`, https://github.com/SIENSIS/kpskeletor): the
+  Core and the modules of the skeleton, without kpskeletor's build sessions and reports. Its
+  history is in [kpskeletor's changelog](https://github.com/SIENSIS/kpskeletor/blob/main/CHANGELOG.md).

@@ -1,0 +1,16 @@
+{
+  "name": "kpedu",
+  "private": true,
+  "description": "Development tools for kpEdu (Playwright screenshots and end-to-end tests).",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "screenshots": "node tools/screenshot.mjs",
+    "e2e": "playwright test --trace off"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "axe-core": "4.14.0",
+    "playwright": "1.63.0"
+  }
+}
