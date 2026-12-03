@@ -9,12 +9,12 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Models\UserModel;
 use CodeIgniter\Test\CIUnitTestCase;
-use Modules\Core\I18n\LocaleChoice;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use CodeIgniter\Test\TestResponse;
 use Config\Services;
 use Modules\Auth\Services\SessionTracker;
+use Modules\Core\I18n\LocaleChoice;
 use Modules\Core\Tests\RbacFixtureTrait;
 
 /**
