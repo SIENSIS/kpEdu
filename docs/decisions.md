@@ -355,7 +355,8 @@ questions") and from each session's report; they are answered with `deploy/decid
 | D-63-01 | 63 | CSV import of users: a password in the file or an invitation link by email | Applied (decided) |
 | D-63-02 | 63 | Masked user ids in every Users URL, the access screen included | Applied (owner's request) |
 | D-63-03 | 63 | Import screen at `import-csv`, its settings, invitations and the bulk actions' permissions | Accepted (proposal) |
-| D-64-01 | 64 | Permission matrix: one group at a time | Decided |
+| D-64-01 | 64 | Permission matrix: one group at a time | Applied (decided) |
+| D-64-02 | 64 | Matrix details: `?group=`, tabs up to five groups, one group per POST, read-only comparison at `?compare=1` | Accepted (proposal) |
 
 ## D-00-01 — Branch names and pushing to `main`
 
@@ -3762,3 +3763,27 @@ questions") and from each session's report; they are answered with `deploy/decid
 - **Alternatives:** keep the table with a column filter.
 - **Status:** Decided
 - **Decision (2026-12-01):** the owner chose one group at a time. Session 64 applies it.
+- **Applied (session 64):** see D-64-02 and `docs/users.md`, "Permission matrix".
+
+## D-64-02 — Permission matrix one group at a time: details
+
+- **Where:** session 64; `modules/Users/Controllers/Matrix.php`, `Views/matrix*.php`,
+  `Assets/js/matrix.js`.
+- **Problem:** what D-64-01 leaves open.
+- **Proposal (applied):**
+  - Same URL, `backend/users/permissions`; the group in the query string `?group=<name>` (an
+    unknown group is a 404); default the first group the user may edit, else the first group.
+  - Tabs up to five groups, a select from six (opens the group on change; a "Show" button without
+    JavaScript).
+  - The POST must name one known group (`group`, else 404); only that group's checkboxes are read
+    and saved, whatever else is posted; the rules are unchanged (`users-matrix.edit`, `reauth`,
+    `GrantManager`, `EscalationGuard`, implied permissions, `privilegesChanged`, activity log).
+  - Search (every word, accents ignored, over module, resource, operation labels and permission
+    names) and "Show only granted" only hide rows; hidden rows stay in the form.
+  - The all-groups table stays as a **read-only comparison** at `?compare=1` (auditing,
+    printing); it has no inputs.
+  - Leaving with unsaved changes asks first through the existing `data-dirty-guard`
+    (`beforeunload`); no custom dialog.
+- **Alternatives:** `backend/users/permissions/<group>` (a new URL pattern); remove the all-groups
+  view.
+- **Status:** Accepted (proposal)

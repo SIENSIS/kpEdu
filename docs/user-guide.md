@@ -614,6 +614,15 @@ Settings › Users lists the accounts. Besides adding them one by one:
   stronger than yours and the last active superadmin are left out, and the message says how many
   were done and which were refused, and why.
 
+### Permissions of a group
+
+Settings › Users and access › **Permissions** shows one group at a time: choose it in the tabs at
+the top (or in the list when there are many groups). Tick what the group may do, resource by
+resource (**All**, or single operations; **Read** and **None** are shortcuts), and press **Save the
+permissions of …**. Type in **Search** to find a module, resource or permission, and turn on
+**Show only granted** to see what the group already has. If you change group with unsaved changes,
+the browser asks first. **Compare all groups** shows every group side by side, read-only.
+
 ## System information (administrators)
 
 *Settings › System › System information* shows what the site runs on — versions, environment,

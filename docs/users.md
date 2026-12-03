@@ -150,19 +150,30 @@ exported permissions that exist on this site (wildcards included; others are lis
 
 ## Permission matrix
 
-One card per module, one row per resource, one column per group (`PermissionMatrix`, D-15-05):
+`backend/users/permissions` shows and edits **one group at a time** (D-64-01; `PermissionMatrix`,
+D-15-05):
 
-- each cell holds the resource's atomic operations and "All" (the resource wildcard
-  `<prefix>.*`); the quick selections "Read" (`list`, `show`, `view`) and "None" only tick
-  checkboxes (component `users/matrix`);
-- only atomic catalogue names and resource wildcards are accepted; any other posted name refuses
-  the whole save; grants the screen does not show (other wildcards, disabled modules) are kept;
-- saving completes the grants with their implied permissions (`edit` → `list`, `show`…);
-- the columns of the user's own groups and of `superadmin` are read-only (only superadmins
-  change them); every group is checked against the escalation rules first and all groups are
-  saved in one transaction, then Shield's matrix is rewritten;
-- a column that is not on the form is never changed (each editable column posts an empty
-  marker).
+- **Group selector:** tabs with up to five groups, a select from six (it opens the group when it
+  changes; a "Show" button without JavaScript). The group is in the URL, `?group=<name>`, so it
+  can be linked and survives a reload; without it, the first group the user may edit; an unknown
+  group answers 404. A lock marks the groups the user cannot change.
+- **The group's permissions:** one card per module, one row per resource with "All" (the
+  resource wildcard `<prefix>.*`), the atomic operations and the quick selections "Read" (`list`,
+  `show`, `view`) and "None" (they only tick checkboxes; component `users/matrix`). The
+  superadmin's page says it bypasses every check; grants the screen does not show are listed.
+- **Search and "Show only granted"** (client side, no request): the search keeps the rows whose
+  module, resource, operation labels or permission names contain every word (accents ignored);
+  the switch hides rows with nothing ticked. Hidden rows stay in the form.
+- **Saving** names the group (`group`) and posts only its checkboxes; **only that group** is
+  saved, whatever else is posted. Only atomic catalogue names and resource wildcards are accepted
+  (any other name refuses the save); grants the screen does not show are kept; implied
+  permissions are added (`edit` → `list`, `show`…); the user's own groups and `superadmin` are
+  read-only (only superadmins change them); the escalation rules apply (`EscalationGuard`: nobody
+  grants what they do not hold); `GrantManager` writes it, Shield's matrix is rewritten, the
+  group's users get `privilegesChanged`, and `grants_changed` goes to the activity log. Leaving
+  the page (another group) with unsaved changes asks first (`data-dirty-guard`).
+- **Compare all groups** (`?compare=1`): the previous all-groups table, read-only, for auditing
+  or printing.
 
 ## Impersonation
 

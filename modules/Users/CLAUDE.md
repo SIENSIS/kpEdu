@@ -28,7 +28,8 @@ impersonation. Core module (cannot be disabled). Full description: `docs/users.m
   `Controllers/Import.php` (`backend/users/import-csv`: upload, preview, confirm, template),
   `Controllers/BulkGroups.php` (`backend/users/bulk-groups`), `Controllers/Groups.php`
   (kpcrudy + `GroupRegistry` hooks, re-authentication for changes), `Controllers/Access.php`,
-  `Controllers/Matrix.php`.
+  `Controllers/Matrix.php` (one group at a time, `?group=`; read-only comparison `?compare=1`;
+  D-64-01, D-64-02).
 - `Services/UserImport.php` (CSV preview and import, D-63-01), `Services/ImportPreviews.php`
   (pending previews, hashes only, one hour), `Services/UserBulk.php` (bulk actions with the single
   actions' rules).

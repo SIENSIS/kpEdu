@@ -656,6 +656,16 @@ Configuració › Usuaris mostra els comptes. A més d'afegir-los un per un:
   comptes més forts que el teu i l'últim superadministrador actiu queden fora, i el missatge diu
   quants s'han fet i quins s'han rebutjat i per què.
 
+### Permisos d'un grup
+
+Configuració › Usuaris i accés › **Permisos** mostra els grups d'un en un: tria'l a les pestanyes de
+dalt (o a la llista quan hi ha molts grups). Marca el que pot fer el grup, recurs a recurs (**Tot**,
+o operacions soltes; **Lectura** i **Res** són dreceres), i prem **Desa els permisos de …**.
+Escriu a **Cerca** per trobar un mòdul, un recurs o un permís, i activa **Mostra només els
+concedits** per veure el que el grup ja té. Si canvies de grup amb canvis sense desar, el navegador
+t'ho pregunta abans. **Compara tots els grups** mostra tots els grups un al costat de l'altre,
+només de lectura.
+
 ## Informació del sistema (administradors)
 
 *Configuració › Sistema › Informació del sistema* mostra sobre què funciona el lloc —versions,

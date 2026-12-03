@@ -650,6 +650,16 @@ Configuración › Usuarios muestra las cuentas. Además de añadirlas una a una
   una: tu cuenta, las cuentas más fuertes que la tuya y el último superadministrador activo quedan
   fuera, y el mensaje dice cuántas se han hecho y cuáles se han rechazado y por qué.
 
+### Permisos de un grupo
+
+Configuración › Usuarios y acceso › **Permisos** muestra los grupos de uno en uno: elígelo en las
+pestañas de arriba (o en la lista cuando hay muchos grupos). Marca lo que puede hacer el grupo,
+recurso a recurso (**Todo**, u operaciones sueltas; **Lectura** y **Nada** son atajos), y pulsa
+**Guardar los permisos de …**. Escribe en **Buscar** para encontrar un módulo, un recurso o un
+permiso, y activa **Mostrar solo los concedidos** para ver lo que el grupo ya tiene. Si cambias de
+grupo con cambios sin guardar, el navegador te lo pregunta antes. **Comparar todos los grupos**
+muestra todos los grupos uno al lado del otro, solo de lectura.
+
 ## Información del sistema (administradores)
 
 *Configuración › Sistema › Información del sistema* muestra sobre qué funciona el sitio
