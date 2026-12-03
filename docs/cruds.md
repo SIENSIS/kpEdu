@@ -126,6 +126,12 @@ replaces the upload fields kpcrudy guesses with a comment (`docs/library-request
 - Confirmations (delete, bulk actions, operations with `confirm`): kpcrudy's `kpcrudy:confirm`
   event opens the theme's modal (`core/ui/confirm.js`).
 - kpcrudy prints its own nonce'd `<style>`/`<script>` block: the accepted CSP exception (D-00-24).
+- Row action menus (`rowActionsMenu()`, the "⋯" `<details class="kp-menu">`): kpcrudy positions
+  the open list inside the table, whose `.table-responsive` box clipped it and scrolled on its own
+  in lists with few rows. `core/ui/row-menus.js` (started by `core/app.js`) places an open menu's
+  list with `position: fixed` next to its button, below it or above it when it does not fit,
+  inside the window, following scrolling and resizing; Escape closes it and gives the focus back
+  to the button (D-60-01). Nothing to do in a module.
 
 ## Tests
 

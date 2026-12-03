@@ -272,7 +272,9 @@ See `docs/themes.md` ("Light and dark mode", "Responsive layout").
 Keyboard access to scrolled regions: `core/app.js` gives `tabindex="0"` to every
 `.table-responsive` (or `[data-scroll-region]`) whose content is wider than its box and holds no
 focusable element (`core/ui/scroll-regions.js`, updated on resize), so it can be focused and
-scrolled with the arrow keys (WCAG 2.1.1). The end-to-end tests check every main screen with axe
+scrolled with the arrow keys (WCAG 2.1.1). The "⋯" row menus of kpcrudy lists open over the page,
+not inside that region (`core/ui/row-menus.js`, D-60-01; [`cruds.md`](cruds.md), "Look and
+behaviour"). The end-to-end tests check every main screen with axe
 in both modes ([`development.md`](development.md), "End-to-end and accessibility tests").
 
 ## Minimal PWA

@@ -9,6 +9,7 @@ import { initPasswordReveal } from 'core/forms/password-reveal.js';
 import { initPwa } from 'core/pwa.js';
 import { bindConfirmations, bindKpcrudyConfirmations } from 'core/ui/confirm.js';
 import { initCookieNotice } from 'core/ui/cookie-notice.js';
+import { initRowMenus } from 'core/ui/row-menus.js';
 import { initScrollRegions } from 'core/ui/scroll-regions.js';
 import { initSidebar } from 'core/ui/sidebar.js';
 import { initTabsMemory } from 'core/ui/tabs-memory.js';
@@ -24,6 +25,7 @@ const steps = [
     () => initIconPickers(document),
     () => bindConfirmations(document),
     () => bindKpcrudyConfirmations(document),
+    () => initRowMenus(document),
     () => mountAll(document),
     () => observe(document.body),
     () => initPwa(),

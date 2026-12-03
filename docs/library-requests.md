@@ -66,3 +66,9 @@ Found in session 24 (Events module):
 | Library | Missing feature | Why it is needed | Workaround | Status |
 |---|---|---|---|---|
 | kpcrudy | `ajax` option for `setRelationNN()` (search box with suggestions, like `setRelation(..., ['ajax' => true])`) | Events audience: "a users field (searchable, AJAX)"; a multiple select of every user does not scale (D-24-04) | Standard multiple select of active users | **Done on kpcrudy `main` for 1.4** (2026-11-12, unreleased): `setRelationNN(..., ['ajax' => true, 'minChars', 'limit', 'max'])`; request: `docs/library-requests/kpcrudy-relationnn-ajax.md`. After 1.4 is published: require `^1.4`, switch the Events users field to `ajax` (D-24-04) |
+
+Found in session 60 (back-office layout fixes):
+
+| Library | Missing feature | Why it is needed | Workaround | Status |
+|---|---|---|---|---|
+| kpcrudy | Row action menus (`rowActionsMenu()`) that are not clipped by the list's `.table-responsive` box (e.g. a fixed-position menu list, or an option to render it outside the table) | In a list with one or two rows the open "⋯" menu is cut off and the table scrolls inside itself; the owner found it in Pages › Reusable blocks (D-60-01) | `core/ui/row-menus.js` places the open list with `position: fixed` through the CSSOM (no template copy, no `vendor/` change) | Open (to request) |
