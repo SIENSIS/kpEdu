@@ -19,6 +19,8 @@ test.describe('kpcrudy row menus', () => {
         await expect(menu).toHaveAttribute('open', '');
         const list = menu.locator('.kp-menu-list');
         await expect(list).toBeVisible();
+        // `toggle` fires after the `open` attribute is set: wait for the script to place the list.
+        await expect(list).toHaveCSS('position', 'fixed');
 
         const state = await page.evaluate(() => {
             const open = document.querySelector('details.kp-menu[open] .kp-menu-list');
