@@ -401,7 +401,10 @@ acción y bloques de texto, una debajo de otra, a toda la anchura de la web. No 
   mosaico; al hacer clic, la imagen se abre grande. Las imágenes del disco público las ve todo el
   mundo; las de una carpeta privada, solo las personas identificadas que pueden ver esa carpeta.
 - **Carrusel**: diapositivas con imagen, título, texto y botón. No se mueve solo si no activáis
-  **Gira sola** (entonces los visitantes lo pueden detener).
+  **Gira sola** (entonces los visitantes lo pueden detener). **Color sobre la imagen** pone una
+  capa sobre las fotos: **Según el tema** (lo que elige el tema del sitio), **Ninguno** (las fotos
+  tal cual), oscuro, color principal o claro. A todo el ancho el carrusel ocupa toda la sección,
+  y por eso **Fondo** solo se ofrece cuando el ancho no es todo el ancho.
 - **Testimonios** (citas con foto, nombre y cargo) y **Logotipos** (cada logotipo necesita su
   texto alternativo, el nombre de la entidad).
 - **Contenido incrustado**: un vídeo, una visita virtual o un mapa de otro sitio. Solo se aceptan

@@ -177,7 +177,17 @@ view `Modules\Core\Views\sections\heading` (heading `<h2>` and introduction).
 Every section has, from fixed lists (never CSS): `style` (the type's `styles()`), `background`
 (`none`, `light`, `dark`, `primary`, `image` + `background_image`; a type can offer fewer with
 `backgrounds()`), `spacing` (`s`, `m`, `l`), `width` (`contained`, `full`) and `anchor` (a slug,
-the section's id); `hidden` is a column. `defaultOptions()` sets a type's defaults.
+the section's id); `hidden` is a column. `defaultOptions()` sets a type's defaults. A type whose
+content covers the whole section at full width returns `true` from `coversSection()` (the
+carousel): the form then hides "Background" while "Width" is "Full width", because it could not
+be seen (the stored value is kept; D-66-01).
+
+**Colour over the image** (`overlay` of `pages.hero` and `pages.carousel`, D-66-01): `theme`
+("Theme default", the default; a stored value no longer offered reads as `theme`), `none` (the
+photo as it is; text keeps a minimum shade under it for AA contrast), `dark`, `primary`,
+`light`. The view prints `kp-overlay-<value>` on the hero or on every slide, with and without
+text, and themes style each class; `theme` is the theme's own choice (the default theme: the
+dark layer; Caparrella: its option `imageOverlay`).
 
 ## Rendering
 

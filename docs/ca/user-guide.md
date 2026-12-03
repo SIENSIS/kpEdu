@@ -404,7 +404,10 @@ blocs de text, una sota l'altra, a tota l'amplada del web. No cal escriure codi.
   fer-hi clic, la imatge s'obre gran. Les imatges del disc públic les veu tothom; les d'una carpeta
   privada, només les persones identificades que poden veure aquella carpeta.
 - **Carrusel**: diapositives amb imatge, títol, text i botó. No es mou sol si no activeu **Gira
-  sola** (llavors els visitants el poden aturar).
+  sola** (llavors els visitants el poden aturar). **Color sobre la imatge** posa una capa sobre
+  les fotos: **Segons el tema** (el que tria el tema del web), **Cap** (les fotos tal com són),
+  fosc, color principal o clar. A tota l’amplada el carrusel ocupa tota la secció, i per això
+  **Fons** només s’ofereix quan l’amplada no és tota l’amplada.
 - **Testimonis** (cites amb foto, nom i càrrec) i **Logotips** (cada logotip necessita el text
   alternatiu, el nom de l'entitat).
 - **Contingut incrustat**: un vídeo, una visita virtual o un mapa d'un altre lloc. Només s'accepten
