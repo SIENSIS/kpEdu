@@ -123,6 +123,9 @@ refused with the field's message (`SectionValidationException`), and unknown fie
 - **Options read when needed**: `SelectField::optionsFrom(fn (): array => …)` (and `ChoicesField`)
   reads its options once, when they are first needed: e.g. a module's categories. Their labels
   are names, not language keys. A stored key that is no longer offered is left out when shown.
+- **Choices** are a `fieldset` whose `legend` is followed directly by the options (Bootstrap floats
+  the legend and only clears the element after it; D-60-02): a field view that adds hidden inputs
+  puts them after the options.
 - **Booleans** are off by default; `BooleanField::default(true)` ticks a new section's box (and is
   the value of sections saved before the field existed).
 - **Images** that always need their alternative text (a logo): `ImageField::withoutDecorative()`.

@@ -11,6 +11,7 @@ use Modules\Core\Sections\Fields\BooleanField;
 use Modules\Core\Sections\Fields\ChoicesField;
 use Modules\Core\Sections\Fields\SelectField;
 use Modules\Core\Sections\SectionData;
+use Modules\Core\Sections\SectionFormView;
 use Modules\Core\Sections\SectionQuery;
 use Modules\Core\Sections\SectionValidationException;
 use Modules\Pages\Embeds\EmbedHosts;
@@ -58,6 +59,34 @@ final class SectionFieldsTest extends CIUnitTestCase
         $required = ChoicesField::make('c')->required()->optionsFrom(static fn (): array => ['1' => 'A']);
         $this->expectException(SectionValidationException::class);
         $required->clean([], $this->context(), 'c');
+    }
+
+    /**
+     * D-60-02: Bootstrap floats a fieldset's `legend` and only clears the element right after it,
+     * so the options must come right after the legend (a hidden input there squeezed them beside
+     * it, outside the form). The empty hidden input is still sent, after the options.
+     */
+    public function testChoicesFollowTheLegend(): void
+    {
+        $field = ChoicesField::make('topics')->label('Topics')->optionsFrom(static fn (): array => ['1' => 'Degrees', '2' => 'General information']);
+        $view = new SectionFormView(new EmbedSection(new EmbedHosts([])), $this->context(), [], []);
+
+        $html = $view->control($field, 'f[topics]', 'sf-topics', 'topics', ['2']);
+
+        $dom = new \DOMDocument();
+        $dom->loadHTML('<?xml encoding="utf-8"?><body>' . $html . '</body>', LIBXML_NOERROR);
+        $legend = $dom->getElementsByTagName('legend')->item(0);
+        $this->assertNotNull($legend);
+        $next = $legend->nextSibling;
+        while ($next !== null && ! $next instanceof \DOMElement) {
+            $next = $next->nextSibling;
+        }
+        $this->assertInstanceOf(\DOMElement::class, $next);
+        $this->assertSame('div', $next->tagName, 'the options follow the legend');
+        $this->assertSame(2, $next->getElementsByTagName('input')->length);
+
+        $this->assertMatchesRegularExpression('#<input type="hidden" name="f(?:\[|&\#x5B;)topics(?:\]|&\#x5D;)" value="">\s*</fieldset>#', $html, 'the empty value is still sent, last');
+        $this->assertStringContainsString('value="2" checked', $html);
     }
 
     public function testASelectWithAProvider(): void
