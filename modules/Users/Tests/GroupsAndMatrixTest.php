@@ -155,6 +155,23 @@ final class GroupsAndMatrixTest extends UsersTestCase
         $this->assertStringContainsString('Editor', $compare);
     }
 
+    public function testWithManyGroupsTheSelectorIsASelect(): void
+    {
+        $this->createUser('boss@example.com', 'admin');
+        $this->login('boss@example.com');
+        $this->assertStringContainsString('nav-tabs', (string) $this->send('GET', 'backend/users/permissions')->response()->getBody(), 'Tabs with four groups.');
+
+        foreach (['teachers' => 'Teachers', 'families' => 'Families'] as $name => $title) {
+            $this->send('POST', 'backend/users/groups/add', ['name' => $name, 'title' => $title, 'description' => '', 'two_factor' => 'optional']);
+        }
+
+        $body = (string) $this->send('GET', 'backend/users/permissions?group=families')->response()->getBody();
+        $this->assertStringContainsString('data-matrix-group', $body);
+        $this->assertStringNotContainsString('nav-tabs', $body);
+        $this->assertMatchesRegularExpression('/<option value="families" selected>/', $body);
+        $this->assertStringContainsString('name="grants[families][]"', $body);
+    }
+
     public function testTheMatrixSavesAtomicNamesAndWildcardsWithImpliedPermissions(): void
     {
         $this->createUser('boss@example.com', 'admin');
