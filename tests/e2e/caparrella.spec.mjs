@@ -15,6 +15,9 @@ async function saveTheme(browser, baseURL, values) {
     await page.selectOption('select[name="Theme-public"]', values.public);
     await page.selectOption('select[name="option-imageOverlay"]', values.imageOverlay);
     await page.selectOption('select[name="option-imageTint"]', values.imageTint);
+    // "Primary colour in dark mode" not set (a site that saved the tab before D-65-02 stored black).
+    const dark = page.locator('input[name="option-primaryColorDark"]');
+    if (await dark.count()) await dark.fill('');
     await Promise.all([page.waitForLoadState('networkidle'), page.locator('#main form button[type=submit]').last().click()]);
     await expect(page.locator('.alert-danger')).toHaveCount(0);
     await context.storageState({ path: 'writable/e2e/admin.json' });
