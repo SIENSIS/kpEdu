@@ -49,7 +49,7 @@ $styles  = $type->styles();
                     </select>
                 </div>
             <?php endif ?>
-            <div class="col-md-6 col-lg-3">
+            <div class="col-md-6 col-lg-3" data-option-background-field<?= $type->coversSection() ? ' data-covers-section' : '' ?><?= $type->coversSection() && $options['width'] === 'full' ? ' hidden' : '' ?>>
                 <label class="form-label" for="so-background"><?= esc(lang('Sections.options.background')) ?></label>
                 <select class="form-select" id="so-background" name="o[background]" data-option-background>
                     <?php foreach ($type->backgrounds() as $background): ?>
@@ -67,14 +67,14 @@ $styles  = $type->styles();
             </div>
             <div class="col-md-6 col-lg-3">
                 <label class="form-label" for="so-width"><?= esc(lang('Sections.options.width')) ?></label>
-                <select class="form-select" id="so-width" name="o[width]">
+                <select class="form-select" id="so-width" name="o[width]" data-option-width>
                     <?php foreach (\Modules\Core\Sections\SectionOptions::WIDTHS as $width): ?>
                         <option value="<?= esc($width, 'attr') ?>"<?= $width === $options['width'] ? ' selected' : '' ?>><?= esc(lang('Sections.widths.' . $width)) ?></option>
                     <?php endforeach ?>
                 </select>
             </div>
             <?php if (in_array('image', $type->backgrounds(), true)): ?>
-                <div class="col-12" data-background-image<?= $options['background'] !== 'image' ? ' hidden' : '' ?>>
+                <div class="col-12" data-background-image<?= $options['background'] !== 'image' || ($type->coversSection() && $options['width'] === 'full') ? ' hidden' : '' ?>>
                     <div class="form-label"><?= esc(lang('Sections.options.background_image')) ?></div>
                     <?= $view->picker('o[background_image]', 'so-background-image', $options['background_image'], $view->errorFor('options.background_image')) ?>
                     <div class="form-text"><?= esc(lang('Sections.options.backgroundImageHelp')) ?></div>
