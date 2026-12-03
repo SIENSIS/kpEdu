@@ -6,6 +6,7 @@ import { mountAll, observe } from 'core/components.js';
 import { initDirtyGuards } from 'core/forms/dirty-guard.js';
 import { initIconPickers } from 'core/forms/icon-picker.js';
 import { initPasswordReveal } from 'core/forms/password-reveal.js';
+import { initPasswordStrength } from 'core/forms/password-strength.js';
 import { initPwa } from 'core/pwa.js';
 import { bindConfirmations, bindKpcrudyConfirmations } from 'core/ui/confirm.js';
 import { initCookieNotice } from 'core/ui/cookie-notice.js';
@@ -22,6 +23,8 @@ const steps = [
     () => initCookieNotice(document),
     () => initDirtyGuards(document),
     () => initPasswordReveal(document),
+    // After the show/hide button: the meter goes below its group.
+    () => initPasswordStrength(document),
     () => initIconPickers(document),
     () => bindConfirmations(document),
     () => bindKpcrudyConfirmations(document),

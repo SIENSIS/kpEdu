@@ -485,6 +485,23 @@ return [
             'show' => 'Show the password',
             'hide' => 'Hide the password',
         ],
+        'strength' => [
+            'label' => 'Strength: {0}',
+            'veryWeak' => 'very weak',
+            'weak' => 'weak',
+            'fair' => 'fair',
+            'strong' => 'strong',
+            'veryStrong' => 'very strong',
+            'min' => 'At least {0} characters',
+            'minMet' => 'At least {0} characters: done',
+            'hint' => [
+                'common' => 'Avoid common passwords and small changes to them.',
+                'personal' => 'Avoid your name, user name or email.',
+                'sequence' => 'Avoid repeated characters and sequences (aaa, 1234, qwerty).',
+                'longer' => 'Add more words or characters.',
+                'mix' => 'Add more words, or mix in capitals, digits and symbols.',
+            ],
+        ],
         'ui'      => ['close' => 'Close'],
         'confirm' => [
             'title'  => 'Please confirm',

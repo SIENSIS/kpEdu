@@ -70,7 +70,7 @@ if (! function_exists('page_config_json')) {
     /**
      * JSON of the page configuration block `<script type="application/json" id="kp-config">`
      * read by `core/config.js`: base URL, locale, whether Web Push is on, the icon picker's URLs and
-     * the UI texts of the scripts (`Core.js.*`).
+     * the password strength meter's files and the UI texts of the scripts (`Core.js.*`).
      * Escaped for HTML (`<`, `>`, `&` and quotes).
      */
     function page_config_json(): string
@@ -98,6 +98,9 @@ if (! function_exists('page_config_json')) {
             // The icon picker (core/forms/icon-picker.js, D-49-02): the generated list of the
             // vendored Bootstrap Icons and the picker's stylesheet, loaded only when used.
             'icons'       => ['list' => asset('core::' . Modules\Core\Frontend\Icons::LIST), 'css' => asset('core::css/icon-picker.css')],
+            // The password strength meter (core/forms/password-strength.js, D-62-01): its
+            // stylesheet and the bundled list of common passwords, loaded only when used.
+            'passwordStrength' => ['list' => asset('core::data/common-passwords.json'), 'css' => asset('core::css/password-strength.css')],
             'i18n'        => $flat,
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_THROW_ON_ERROR);
     }

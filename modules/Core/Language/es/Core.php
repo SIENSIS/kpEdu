@@ -485,6 +485,23 @@ return [
             'show' => 'Mostrar la contraseña',
             'hide' => 'Ocultar la contraseña',
         ],
+        'strength' => [
+            'label' => 'Seguridad: {0}',
+            'veryWeak' => 'muy débil',
+            'weak' => 'débil',
+            'fair' => 'aceptable',
+            'strong' => 'fuerte',
+            'veryStrong' => 'muy fuerte',
+            'min' => 'Al menos {0} caracteres',
+            'minMet' => 'Al menos {0} caracteres: hecho',
+            'hint' => [
+                'common' => 'Evita las contraseñas habituales y los pequeños cambios sobre ellas.',
+                'personal' => 'Evita tu nombre, nombre de usuario o correo electrónico.',
+                'sequence' => 'Evita caracteres repetidos y secuencias (aaa, 1234, qwerty).',
+                'longer' => 'Añade más palabras o caracteres.',
+                'mix' => 'Añade más palabras o combina mayúsculas, cifras y símbolos.',
+            ],
+        ],
         'ui'      => ['close' => 'Cerrar'],
         'confirm' => [
             'title'  => 'Confírmalo',
