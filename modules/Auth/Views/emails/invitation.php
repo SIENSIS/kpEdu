@@ -9,6 +9,9 @@
  * @var string                            $username
  * @var \CodeIgniter\Shield\Entities\User $user
  */
+$site ??= site_name();
+$days ??= 7;
+$username ??= (string) $user->username;
 ?>
 <!doctype html>
 <html lang="<?= esc(service('language')->getLocale()) ?>">

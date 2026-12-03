@@ -203,16 +203,17 @@ final class Users extends BackendController
             };
         };
 
+        // Bulk action key => [UserBulk action, permission of the single action].
         foreach ([
-            'ban'        => 'ban',
-            'unban'      => 'ban',
-            'deactivate' => 'edit',
-            'activate'   => 'edit',
-            'forcereset' => 'forcereset',
-            'logout'     => 'logout',
-            'invite'     => 'add',
-        ] as $action => $permission) {
-            $crud->addBulkAction('bulk' . $action, lang('Users.bulk.' . $action), $run($action), [
+            'bulkban'        => ['ban', 'ban'],
+            'bulkunban'      => ['unban', 'ban'],
+            'bulkdeactivate' => ['deactivate', 'edit'],
+            'bulkactivate'   => ['activate', 'edit'],
+            'bulkforcereset' => ['forcereset', 'forcereset'],
+            'bulklogout'     => ['logout', 'logout'],
+            'bulkinvite'     => ['invite', 'add'],
+        ] as $key => [$action, $permission]) {
+            $crud->addBulkAction($key, lang('Users.bulk.' . $action), $run($action), [
                 'permission' => $permission,
                 'confirm'    => lang('Users.bulk.' . $action . 'Confirm'),
             ]);
