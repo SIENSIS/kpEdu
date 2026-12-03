@@ -8,7 +8,7 @@
  * dark). The primary colour, the top bar's colour (--cap-topbar-bg), the carousel's layer
  * (body class cap-overlay-none|soft|brand) and the cards' tint (cap-tint-none|brand) are options.
  *
- * Palette (D-65-01; ratios in deploy-status/65-caparrella-colour/README.md):
+ * Palette (D-65-01; ratios in kpskeletor's deploy-status/65-caparrella-colour/README.md):
  *   blue   #4553a8  the logo's violet blue (#6d79ce) deepened: text, buttons (6.9:1 on white)
  *   violet #6d79ce  the logo's own colour: decoration only (marks, circles)
  *   green  #22c97c  the logo's dot: decoration only; #157a4c for text and fills (5.4:1)
