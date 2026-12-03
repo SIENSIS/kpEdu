@@ -9,6 +9,15 @@ manifest.
 
 ## [Unreleased]
 
+### From kpskeletor (session 67, owner's request of 2026-12-03)
+
+- From kpskeletor session 67: every page is built from sections, with the tabs Content / Page /
+  Revisions; a new page opens its first Text section; no body, layout or template in the forms;
+  "Show the title at the top" (`pages.show_title`); section type Subpages; the migration
+  `ConvertArticlePages` turns every article page into a Text section (D-67-01, D-67-02); upstream
+  `078fe1c`, `52001fc`, `ce97920`, `2537a03`, `2bb0685`. **After updating:** back up, then
+  `php spark modules:sync` (runs the migration); check a few converted pages.
+
 ### From kpskeletor (session 66, owner's report of 2026-12-03)
 
 - From kpskeletor session 66: the carousel's and hero's "Colour over the image" decides in every
