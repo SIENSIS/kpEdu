@@ -73,7 +73,7 @@ final class UsersScreensTest extends UsersTestCase
         $this->send('POST', 'backend/users/ban/' . $code);
         $this->send('POST', 'backend/users/forcereset/' . $code);
         $this->send('POST', 'backend/users/logout/' . $code);
-        $this->assertNotFound('GET', 'backend/users/access/' . $root->id);
+        $this->assertNotFound('GET', 'backend/users/access/' . $this->code($root->id));
 
         $root = $this->fresh($root);
         $this->assertSame('root@example.com', $root->email);
@@ -177,7 +177,7 @@ final class UsersScreensTest extends UsersTestCase
         $this->send('POST', 'backend/users/add', ['username' => 'forged', 'email' => 'forged@example.com', 'password' => 'Another-Horse-Battery-77', 'password_confirm' => 'Another-Horse-Battery-77'])->assertStatus(403);
         $this->send('POST', 'backend/users/ban/' . $code)->assertStatus(403);
         $this->send('POST', 'backend/users/impersonate/' . $code)->assertStatus(403);
-        $this->send('GET', 'backend/users/access/' . $bob->id)->assertStatus(403);
+        $this->send('GET', 'backend/users/access/' . $this->code($bob->id))->assertStatus(403);
         $this->send('POST', 'backend/users/permissions', ['grants' => ['user' => ['users-users.list']]])->assertStatus(403);
 
         $this->assertFalse($this->fresh($bob)->isBanned());

@@ -169,7 +169,7 @@ final class Users extends BackendController
 
         $crud->addOperation(
             'access',
-            static fn (string $id): ResponseInterface => redirect()->to(backend_url('users/access/' . (int) $id)),
+            static fn (string $id): ResponseInterface => redirect()->to(Access::url((int) $id)),
             ['label' => lang('Users.ops.access'), 'icon' => 'bi bi-person-lock', 'method' => 'get', 'visible' => $other]
         );
 

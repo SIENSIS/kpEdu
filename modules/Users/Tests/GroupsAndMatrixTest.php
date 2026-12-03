@@ -198,33 +198,51 @@ final class GroupsAndMatrixTest extends UsersTestCase
         $ana = $this->createUser('ana@example.com', 'user');
         $this->login('boss@example.com');
 
-        $this->send('GET', 'backend/users/access/' . $ana->id)->assertOK();
-        $this->send('POST', 'backend/users/access/' . $ana->id, ['groups' => ['user', 'editor'], 'permissions' => ['activity-log.list']])
-            ->assertRedirectTo(site_url('backend/users/access/' . $ana->id));
+        $this->send('GET', 'backend/users/access/' . $this->code($ana->id))->assertOK();
+        $this->send('POST', 'backend/users/access/' . $this->code($ana->id), ['groups' => ['user', 'editor'], 'permissions' => ['activity-log.list']])
+            ->assertRedirectTo(site_url('backend/users/access/' . $this->code($ana->id)));
 
         $ana = $this->fresh($ana);
         $this->assertEqualsCanonicalizing(['user', 'editor'], $ana->getGroups());
         $this->assertSame(['activity-log.list'], $ana->getPermissions());
 
         // Superadmin is never assigned by an admin; impersonate is not theirs to give.
-        $this->send('POST', 'backend/users/access/' . $ana->id, ['groups' => ['user', 'editor', 'superadmin'], 'permissions' => ['activity-log.list']]);
-        $this->send('POST', 'backend/users/access/' . $ana->id, ['groups' => ['user', 'editor'], 'permissions' => ['activity-log.list', 'users-users.impersonate']]);
+        $this->send('POST', 'backend/users/access/' . $this->code($ana->id), ['groups' => ['user', 'editor', 'superadmin'], 'permissions' => ['activity-log.list']]);
+        $this->send('POST', 'backend/users/access/' . $this->code($ana->id), ['groups' => ['user', 'editor'], 'permissions' => ['activity-log.list', 'users-users.impersonate']]);
 
         $ana = $this->fresh($ana);
         $this->assertFalse($ana->inGroup('superadmin'));
         $this->assertSame(['activity-log.list'], $ana->getPermissions());
     }
 
+    public function testTheAccessScreenTakesOnlyMaskedIds(): void
+    {
+        $this->createUser('boss@example.com', 'admin');
+        $ana = $this->createUser('ana@example.com', 'user');
+        $this->login('boss@example.com');
+
+        // D-63-02: a plain number, or a code of another table, is a record that does not exist.
+        $this->assertNotFound('GET', 'backend/users/access/' . $ana->id);
+        $this->assertNotFound('POST', 'backend/users/access/' . $ana->id, ['groups' => ['user', 'editor']]);
+        $this->assertNotFound('GET', 'backend/users/access/' . $this->code($ana->id, 'groups'));
+        $this->assertFalse($this->fresh($ana)->inGroup('editor'));
+
+        // The list's operation leads to the masked URL; no Users URL carries the numeric id.
+        $list = (string) $this->send('GET', 'backend/users')->getBody();
+        $this->assertStringContainsString($this->code($ana->id), $list);
+        $this->assertDoesNotMatchRegularExpression('#backend/users/(?:show|edit|op/[a-z0-9]+|access)/' . $ana->id . '\b#', $list);
+    }
+
     public function testNobodyChangesTheirOwnAccessAndTheLastSuperadminKeepsTheGroup(): void
     {
         $boss = $this->createUser('boss@example.com', 'admin');
         $this->login('boss@example.com');
-        $this->assertNotFound('GET', 'backend/users/access/' . $boss->id);
-        $this->assertNotFound('POST', 'backend/users/access/' . $boss->id);
+        $this->assertNotFound('GET', 'backend/users/access/' . $this->code($boss->id));
+        $this->assertNotFound('POST', 'backend/users/access/' . $this->code($boss->id));
 
         $root = $this->createUser('root@example.com', 'superadmin');
         $this->login('root@example.com');
-        $this->assertNotFound('POST', 'backend/users/access/' . $root->id);
+        $this->assertNotFound('POST', 'backend/users/access/' . $this->code($root->id));
         $this->assertTrue($this->fresh($root)->inGroup('superadmin'));
     }
 
@@ -235,7 +253,7 @@ final class GroupsAndMatrixTest extends UsersTestCase
         $this->login('boss@example.com');
         $this->later(16 * 60);
 
-        $this->send('POST', 'backend/users/access/' . $ana->id, ['groups' => ['user', 'editor']])->assertRedirectTo(site_url('auth/reauth'));
+        $this->send('POST', 'backend/users/access/' . $this->code($ana->id), ['groups' => ['user', 'editor']])->assertRedirectTo(site_url('auth/reauth'));
         $this->assertFalse($this->fresh($ana)->inGroup('editor'));
     }
 }

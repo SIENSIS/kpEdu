@@ -8,7 +8,7 @@ use Modules\Core\Crud\CrudFactory;
 /**
  * Routes of the Users module (discovered by CodeIgniter; never queries the database).
  *
- * - `backend/users/access/<id>`: a user's groups and individual permissions
+ * - `backend/users/access/<masked id>`: a user's groups and individual permissions
  *   (`users-users.access` + `reauth`);
  * - `backend/users/permissions`: the permission matrix (`users-matrix.view`; saving needs
  *   `users-matrix.edit` + `reauth`);
@@ -22,8 +22,9 @@ use Modules\Core\Crud\CrudFactory;
 $routes->group(backend_path('users'), ['namespace' => 'Modules\Users\Controllers'], static function (RouteCollection $routes): void {
     $access = ['filter' => ['can:users-users.access', 'reauth']];
 
-    $routes->get('access/(:num)', 'Access::show/$1', $access + ['as' => 'users-access']);
-    $routes->post('access/(:num)', 'Access::save/$1', $access);
+    // The user's masked id (D-63-02, `Crud::maskId($id, 'users')`); a plain number answers 404.
+    $routes->get('access/(:segment)', 'Access::show/$1', $access + ['as' => 'users-access']);
+    $routes->post('access/(:segment)', 'Access::save/$1', $access);
 
     $routes->get('permissions', 'Matrix::index', ['as' => 'users-matrix', 'filter' => 'can:users-matrix.view']);
     $routes->post('permissions', 'Matrix::save', ['filter' => ['can:users-matrix.edit', 'reauth']]);
