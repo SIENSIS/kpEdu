@@ -255,12 +255,15 @@ return [
         ],
         'help'         => [
             'carouselLabel' => 'El llegeixen els lectors de pantalla, p. ex. «Novetats del centre».',
+            'overlay'       => "«Segons el tema» fa servir la capa que tria el tema del web (al tema Caparrella, l'opció «Capa sobre les imatges del carrusel»). «Cap» mostra la foto tal com és; si la diapositiva té text, s'hi manté una ombra suau sota el text perquè es llegeixi.",
             'rotate' => 'Desactivat per defecte. Si l\'activeu es mostra un botó de pausa, s\'atura en passar-hi per sobre o enfocar-la i mai no gira si el visitant ha demanat menys moviment.',
             'heroBackground' => 'Opcional. Un color de la paleta la cobreix perquè el text es pugui llegir.',
             'sideImage'      => 'Opcional, p. ex. una foto retallada (PNG o WebP amb transparència).',
             'linkImage'      => 'Opcional: una il·lustració que es mostra en lloc de la icona. Marqueu-la com a decorativa: l’etiqueta ja dona nom a l’enllaç.',
         ],
         'overlays'     => [
+            'theme'   => 'Segons el tema',
+            'none'    => 'Cap (la foto tal com és)',
             'dark'    => 'Fosc',
             'primary' => 'Color principal',
             'light'   => 'Clar',

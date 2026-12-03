@@ -255,12 +255,15 @@ return [
         ],
         'help'         => [
             'carouselLabel' => 'Lo leen los lectores de pantalla, p. ej. «Novedades del centro».',
+            'overlay'       => '«Según el tema» usa la capa que elige el tema del sitio (en el tema Caparrella, la opción «Capa sobre las imágenes del carrusel»). «Ninguno» muestra la foto tal cual; si la diapositiva tiene texto, se mantiene una sombra suave bajo el texto para que se lea.',
             'rotate' => 'Desactivado por defecto. Si lo activa se muestra un botón de pausa, se detiene al pasar por encima o enfocarla y nunca gira si el visitante ha pedido menos movimiento.',
             'heroBackground' => 'Opcional. Un color de la paleta la cubre para que el texto se pueda leer.',
             'sideImage'      => 'Opcional, p. ej. una foto recortada (PNG o WebP con transparencia).',
             'linkImage'      => 'Opcional: una ilustración que se muestra en lugar del icono. Marcadla como decorativa: la etiqueta ya da nombre al enlace.',
         ],
         'overlays'     => [
+            'theme'   => 'Según el tema',
+            'none'    => 'Ninguno (la foto tal cual)',
             'dark'    => 'Oscuro',
             'primary' => 'Color principal',
             'light'   => 'Claro',

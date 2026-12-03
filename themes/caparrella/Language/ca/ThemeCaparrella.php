@@ -16,7 +16,7 @@ return [
         'topbarTextHelp' => 'Línies separades per «|»: una adreça de correu es mostra destacada i enllaçada, i una línia «Tel: …» enllaça el telèfon.',
         'topbarColor'    => 'Color de la barra superior',
         'imageOverlay'      => 'Capa sobre les imatges del carrusel',
-        'imageOverlayHelp'  => 'Cap: les fotos tal com són (una diapositiva amb text manté la capa de la secció). Suau: només un degradat lleuger on la diapositiva té text (per llegir-lo bé). Marca: les fotos tenyides amb el blau de l\'escola.',
+        'imageOverlayHelp'  => "Per als carrusels amb «Color sobre la imatge» «Segons el tema» (una secció amb un altre valor fa servir el seu). Cap: les fotos tal com són (una diapositiva amb text manté una ombra suau sota el text). Suau: només un degradat lleuger on la diapositiva té text (per llegir-lo bé). Marca: les fotos tenyides amb el blau de l'escola.",
         'imageOverlayNone'  => 'Cap',
         'imageOverlaySoft'  => 'Suau',
         'imageOverlayBrand' => 'Marca',

@@ -41,6 +41,12 @@ final class CarouselSection extends PagesSectionType
         return ['dark', 'primary', 'light', 'none'];
     }
 
+    /** The slides cover the section at full width (D-66-01). */
+    public function coversSection(): bool
+    {
+        return true;
+    }
+
     public function defaultOptions(): array
     {
         return ['background' => 'dark', 'spacing' => 's', 'width' => 'full'];
@@ -56,11 +62,7 @@ final class CarouselSection extends PagesSectionType
                 TextareaField::make('text')->label('Pages.sectionTypes.fields.text')->translated()->maxLength(300),
                 LinkField::make('link')->label('Pages.sectionTypes.fields.button'),
             ]),
-            SelectField::make('overlay')->label('Pages.sectionTypes.fields.overlay')->options([
-                'dark'    => 'Pages.sectionTypes.overlays.dark',
-                'primary' => 'Pages.sectionTypes.overlays.primary',
-                'light'   => 'Pages.sectionTypes.overlays.light',
-            ]),
+            self::overlay(),
             SelectField::make('height')->label('Pages.sectionTypes.fields.height')->options([
                 'm' => 'Pages.sectionTypes.heights.m',
                 's' => 'Pages.sectionTypes.heights.s',

@@ -9,8 +9,9 @@
 $background = $values['background'];
 $side       = $values['side_image'];
 $center     = $values['align'] === 'center';
+$overlay    = \Modules\Pages\Sections\PagesSectionType::overlayValue($values['overlay'] ?? null); // D-66-01: theme|none|dark|primary|light
 ?>
-<div class="kp-hero kp-hero-<?= esc((string) $values['height'], 'attr') ?> kp-hero-edge-<?= esc((string) $values['edge'], 'attr') ?><?= is_array($background) ? ' kp-hero-has-image kp-overlay-' . esc((string) $values['overlay'], 'attr') : '' ?>"<?= is_array($background) && $values['overlay'] === 'light' ? ' data-bs-theme="light"' : '' ?>>
+<div class="kp-hero kp-hero-<?= esc((string) $values['height'], 'attr') ?> kp-hero-edge-<?= esc((string) $values['edge'], 'attr') ?><?= is_array($background) ? ' kp-hero-has-image kp-overlay-' . esc($overlay, 'attr') : '' ?>"<?= is_array($background) && $overlay === 'light' ? ' data-bs-theme="light"' : '' ?>>
     <?php if (is_array($background)): ?>
         <?= theme_view('Modules\Pages\Views\sections\_image', ['image' => $background, 'imageClass' => 'kp-hero-bg', 'eager' => $context->isFirst()]) ?>
         <span class="kp-hero-overlay" aria-hidden="true"></span>

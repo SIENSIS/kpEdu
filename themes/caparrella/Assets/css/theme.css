@@ -290,7 +290,7 @@
 .theme-caparrella .site-search-inline:has(.form-control:not(:placeholder-shown)) .site-search-icon { color: var(--cap-blue); background: transparent; pointer-events: none; }
 
 /* ---- Hero carousel (the old slider): photos of the same height, wavy bottom edge; the layer over
-   the photos is the option imageOverlay (body class cap-overlay-none|soft|brand, D-65-01) ---- */
+   the photos is the section's (D-66-01), or the option imageOverlay for "Theme default" ---- */
 .theme-caparrella section[data-section-type="pages.carousel"] { position: relative; padding-block: 0 !important; overflow: hidden; }
 .theme-caparrella section[data-section-type="pages.carousel"] > .kp-section-inner { padding-inline: 0; }
 .theme-caparrella .kp-carousel-slide:not(:has(.kp-hero-body)) {
@@ -307,39 +307,36 @@
     object-fit: cover;
     object-position: center;
 }
+/* The layer over the photos (D-66-01): a slide follows its section's "Colour over the image"
+   (kp-overlay-none|dark|primary|light, the parent theme's rules); only "Theme default"
+   (kp-overlay-theme) follows the option imageOverlay (body class cap-overlay-none|soft|brand). */
 /* none and soft: a slide without text shows its photo as it is. */
-.theme-caparrella.cap-overlay-none .kp-carousel-slide:not(:has(.kp-hero-body)) .kp-hero-overlay,
-.theme-caparrella.cap-overlay-soft .kp-carousel-slide:not(:has(.kp-hero-body)) .kp-hero-overlay { display: none; }
+.theme-caparrella.cap-overlay-none .kp-carousel-slide.kp-overlay-theme:not(:has(.kp-hero-body)) .kp-hero-overlay,
+.theme-caparrella.cap-overlay-soft .kp-carousel-slide.kp-overlay-theme:not(:has(.kp-hero-body)) .kp-hero-overlay { display: none; }
 /* soft: a slide with text gets a gradient from the text's side instead of the section's flat
-   layer; under the text it is at least as dark (or light) as needed for WCAG AA with any photo
-   (white text on .7 of #080c14 over pure white: 7:1), and it fades out over the rest of the
-   photo. On phones the text takes the whole width, so the layer stays even. */
-.theme-caparrella.cap-overlay-soft .kp-carousel-slide:has(.kp-hero-body) { --cap-scrim: 8, 12, 20; }
-.theme-caparrella.cap-overlay-soft .kp-carousel-slide.kp-overlay-primary:has(.kp-hero-body) { --cap-scrim: 27, 31, 77; }
-.theme-caparrella.cap-overlay-soft .kp-carousel-slide.kp-overlay-light:has(.kp-hero-body) { --cap-scrim: 255, 255, 255; }
-.theme-caparrella.cap-overlay-soft .kp-carousel-slide:has(.kp-hero-body) .kp-hero-overlay {
+   layer; under the text it is at least as dark as needed for WCAG AA with any photo (white text
+   on .7 of #080c14 over pure white: 7:1), and it fades out over the rest of the photo. On
+   phones the text takes the whole width, so the layer stays even. */
+.theme-caparrella.cap-overlay-soft .kp-carousel-slide.kp-overlay-theme:has(.kp-hero-body) .kp-hero-overlay {
     opacity: 1;
-    background: rgba(var(--cap-scrim), .72);
+    background: rgba(8, 12, 20, .72);
 }
-.theme-caparrella.cap-overlay-soft .kp-carousel-slide.kp-overlay-light:has(.kp-hero-body) .kp-hero-overlay { background: rgba(var(--cap-scrim), .86); }
 @media (min-width: 992px) {
-    .theme-caparrella.cap-overlay-soft .kp-carousel-slide:has(.kp-hero-body) .kp-hero-overlay {
-        background: linear-gradient(90deg, rgba(var(--cap-scrim), .78) 0%, rgba(var(--cap-scrim), .7) 68%, rgba(var(--cap-scrim), .08) 100%);
-    }
-    .theme-caparrella.cap-overlay-soft .kp-carousel-slide.kp-overlay-light:has(.kp-hero-body) .kp-hero-overlay {
-        background: linear-gradient(90deg, rgba(var(--cap-scrim), .9) 0%, rgba(var(--cap-scrim), .86) 68%, rgba(var(--cap-scrim), .1) 100%);
+    .theme-caparrella.cap-overlay-soft .kp-carousel-slide.kp-overlay-theme:has(.kp-hero-body) .kp-hero-overlay {
+        background: linear-gradient(90deg, rgba(8, 12, 20, .78) 0%, rgba(8, 12, 20, .7) 68%, rgba(8, 12, 20, .08) 100%);
     }
 }
+/* none (the option) with text, and brand with text: the parent theme's dark layer. */
 /* brand: the earlier look, photos tinted with the school's blue (luminosity over a blue gradient). */
-.theme-caparrella.cap-overlay-brand .kp-carousel-slide:not(:has(.kp-hero-body)) {
+.theme-caparrella.cap-overlay-brand .kp-carousel-slide.kp-overlay-theme:not(:has(.kp-hero-body)) {
     background: linear-gradient(120deg, var(--cap-blue-deep) 0%, var(--cap-blue) 70%, var(--cap-blue-logo) 100%);
 }
-.theme-caparrella.cap-overlay-brand .kp-carousel-slide:not(:has(.kp-hero-body)) .kp-hero-bg {
+.theme-caparrella.cap-overlay-brand .kp-carousel-slide.kp-overlay-theme:not(:has(.kp-hero-body)) .kp-hero-bg {
     mix-blend-mode: luminosity;
     opacity: .55;
     filter: contrast(1.1);
 }
-.theme-caparrella.cap-overlay-brand .kp-carousel-slide:not(:has(.kp-hero-body)) .kp-hero-overlay {
+.theme-caparrella.cap-overlay-brand .kp-carousel-slide.kp-overlay-theme:not(:has(.kp-hero-body)) .kp-hero-overlay {
     display: block;
     z-index: 0;
     background: linear-gradient(0deg, rgba(27, 31, 77, .45) 0%, rgba(27, 31, 77, 0) 55%);
