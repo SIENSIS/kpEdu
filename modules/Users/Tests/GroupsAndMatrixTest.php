@@ -112,22 +112,59 @@ final class GroupsAndMatrixTest extends UsersTestCase
         $this->assertSame('Superadmin', (new GroupRegistry())->find('superadmin')['title'] ?? null);
     }
 
+    /**
+     * Posts the matrix of one group (D-64-01): the group's name and its ticked grants.
+     *
+     * @param list<string>                $grants
+     * @param array<string, list<string>> $others grants posted for other groups (forged)
+     */
+    private function saveGroup(string $group, array $grants, array $others = []): \CodeIgniter\Test\TestResponse
+    {
+        return $this->send('POST', 'backend/users/permissions', ['group' => $group, 'grants' => [$group => ['', ...$grants]] + $others]);
+    }
+
+    public function testTheMatrixShowsOneGroupAtATime(): void
+    {
+        $this->createUser('boss@example.com', 'admin');
+        $this->login('boss@example.com');
+
+        // Default: the first group the admin may edit (not superadmin, not their own admin).
+        $page = $this->send('GET', 'backend/users/permissions');
+        $page->assertOK();
+        $body = (string) $page->response()->getBody();
+        $this->assertStringContainsString('name="group" value="editor"', $body);
+        $this->assertStringContainsString('name="grants[editor][]"', $body);
+        $this->assertStringNotContainsString('name="grants[user][]"', $body, 'Only one group on the page.');
+
+        $user = (string) $this->send('GET', 'backend/users/permissions?group=user')->response()->getBody();
+        $this->assertStringContainsString('name="grants[user][]"', $user);
+        $this->assertStringNotContainsString('name="grants[editor][]"', $user);
+        $this->assertStringContainsString('data-matrix-search', $user);
+        $this->assertStringContainsString('data-matrix-granted', $user);
+
+        // Their own group: read-only, no inputs named.
+        $own = (string) $this->send('GET', 'backend/users/permissions?group=admin')->response()->getBody();
+        $this->assertStringNotContainsString('name="grants[admin][]"', $own);
+        $this->assertStringContainsString(esc(lang('Users.matrix.groupReadOnly')), $own);
+
+        $this->assertNotFound('GET', 'backend/users/permissions?group=nosuchgroup');
+
+        // The read-only comparison of every group.
+        $compare = (string) $this->send('GET', 'backend/users/permissions?compare=1')->response()->getBody();
+        $this->assertStringNotContainsString('name="grants[', $compare);
+        $this->assertStringContainsString('Editor', $compare);
+    }
+
     public function testTheMatrixSavesAtomicNamesAndWildcardsWithImpliedPermissions(): void
     {
         $this->createUser('boss@example.com', 'admin');
         $this->login('boss@example.com');
         $catalogue = new PermissionCatalogue();
         $before    = $catalogue->grants('editor');
+        $user      = $catalogue->grants('user');
 
-        $page = $this->send('GET', 'backend/users/permissions');
-        $page->assertOK();
-        $page->assertSee('name="grants[editor][]"');
-        $page->assertDontSee('name="grants[admin][]"'); // their own group is read-only
-
-        $this->send('POST', 'backend/users/permissions', ['grants' => [
-            'editor' => [...$before, 'users-users.edit', 'activity-log.*'],
-            'user'   => $catalogue->grants('user'),
-        ]])->assertRedirectTo(site_url('backend/users/permissions'));
+        $this->saveGroup('editor', [...$before, 'users-users.edit', 'activity-log.*'])
+            ->assertRedirectTo(site_url('backend/users/permissions') . '?group=editor');
 
         $after = $catalogue->grants('editor');
         $this->assertContains('users-users.edit', $after);
@@ -135,8 +172,30 @@ final class GroupsAndMatrixTest extends UsersTestCase
         $this->assertContains('users-users.show', $after, '…and show.');
         $this->assertContains('activity-log.*', $after);
         $this->assertNotContains('activity-log.list', $after, 'A wildcard is stored as it is.');
+        $this->assertSame($user, $catalogue->grants('user'), 'Other groups are not touched.');
         $this->assertTrue((new ShieldMatrix())->inSync());
         $this->assertSame(1, db_connect()->table('activity_log')->where('action', 'grants_changed')->countAllResults());
+    }
+
+    public function testSavingOneGroupNeverTouchesAnotherEvenWhenPosted(): void
+    {
+        $this->createUser('boss@example.com', 'admin');
+        $this->login('boss@example.com');
+        $catalogue = new PermissionCatalogue();
+        $user      = $catalogue->grants('user');
+
+        // A forged POST for `editor` that also carries grants for `user` (emptied) and `admin`.
+        $this->saveGroup('editor', [...$catalogue->grants('editor'), 'users-users.list'], ['user' => [''], 'admin' => ['users-users.*']]);
+
+        $this->assertContains('users-users.list', $catalogue->grants('editor'));
+        $this->assertSame($user, $catalogue->grants('user'));
+        $this->assertNotContains('users-users.*', $catalogue->grants('admin'));
+
+        // Without a known group the POST is a 404 and nothing changes.
+        $before = $catalogue->allGrants();
+        $this->assertNotFound('POST', 'backend/users/permissions', ['grants' => ['user' => ['']]]);
+        $this->assertNotFound('POST', 'backend/users/permissions', ['group' => 'nosuchgroup', 'grants' => ['nosuchgroup' => ['']]]);
+        $this->assertSame($before, $catalogue->allGrants());
     }
 
     public function testTheMatrixRefusesNamesOutsideTheScreenAndSavesNothing(): void
@@ -147,13 +206,10 @@ final class GroupsAndMatrixTest extends UsersTestCase
         $before    = $catalogue->allGrants();
 
         foreach (['*', 'users-*', 'users-users.nonsense', 'superpower.list'] as $forged) {
-            $this->send('POST', 'backend/users/permissions', ['grants' => [
-                'user'   => [...$catalogue->grants('user'), 'users-users.list'],
-                'editor' => [...$catalogue->grants('editor'), $forged],
-            ]]);
+            $this->saveGroup('editor', [...$catalogue->grants('editor'), 'users-users.list', $forged]);
         }
 
-        $this->assertSame($before, $catalogue->allGrants(), 'Atomic: the valid group is not saved either.');
+        $this->assertSame($before, $catalogue->allGrants(), 'Atomic: the valid names are not saved either.');
     }
 
     public function testAnAdminCannotGrantWhatTheyDoNotHold(): void
@@ -163,12 +219,10 @@ final class GroupsAndMatrixTest extends UsersTestCase
         $catalogue = new PermissionCatalogue();
         $before    = $catalogue->allGrants();
 
-        $this->send('POST', 'backend/users/permissions', ['grants' => [
-            'user'   => [...$catalogue->grants('user'), 'users-users.list'],
-            'editor' => [...$catalogue->grants('editor'), 'users-users.impersonate'],
-        ]]);
-        $this->send('POST', 'backend/users/permissions', ['grants' => ['editor' => [...$catalogue->grants('editor'), 'users-users.*']]]);
-        $this->send('POST', 'backend/users/permissions', ['grants' => ['admin' => ['users-users.*'], 'superadmin' => []]]);
+        $this->saveGroup('editor', [...$catalogue->grants('editor'), 'users-users.impersonate']);
+        $this->saveGroup('editor', [...$catalogue->grants('editor'), 'users-users.*']);
+        $this->saveGroup('admin', ['users-users.*']);
+        $this->saveGroup('superadmin', []);
 
         $this->assertSame($before, $catalogue->allGrants());
     }
@@ -181,13 +235,13 @@ final class GroupsAndMatrixTest extends UsersTestCase
         $before = (new PermissionCatalogue())->allGrants();
 
         $this->send('GET', 'backend/users/permissions')->assertOK();
-        $this->send('POST', 'backend/users/permissions', ['grants' => ['editor' => []]])->assertRedirectTo(site_url('auth/reauth'));
+        $this->saveGroup('editor', [])->assertRedirectTo(site_url('auth/reauth'));
 
         $viewer = $this->createUser('viewer@example.com', 'user');
         $viewer->addPermission('users-matrix.view');
         $this->login('viewer@example.com');
-        $this->send('GET', 'backend/users/permissions')->assertDontSee('name="grants[');
-        $this->send('POST', 'backend/users/permissions', ['grants' => ['editor' => []]])->assertStatus(403);
+        $this->send('GET', 'backend/users/permissions?group=editor')->assertDontSee('name="grants[');
+        $this->saveGroup('editor', [])->assertStatus(403);
 
         $this->assertSame($before, (new PermissionCatalogue())->allGrants());
     }
