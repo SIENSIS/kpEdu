@@ -350,7 +350,8 @@ questions") and from each session's report; they are answered with `deploy/decid
 | D-60-02 | 60 | Choices field: the options right after the legend, the hidden input last | Accepted (proposal) |
 | D-60-03 | 60 | Files: a two-row folder toolbar; icon-only secondary actions in a narrow listing | Accepted (proposal) |
 | D-61-01 | 61 | Language of pages without it in their URL: the profile, the visitor's choice (`?lang=`), the default; never `Accept-Language` | Accepted (proposal) |
-| D-62-01 | 62 | Password strength meter: own lightweight estimator, no library | Decided |
+| D-62-01 | 62 | Password strength meter: own lightweight estimator, no library | Applied (decided) |
+| D-62-02 | 62 | Strength meter details: list from Shield's dictionary, confirmations skipped, score capped below the minimum | Accepted (proposal) |
 | D-63-01 | 63 | CSV import of users: a password in the file or an invitation link by email | Decided |
 | D-64-01 | 64 | Permission matrix: one group at a time | Decided |
 
@@ -3664,6 +3665,35 @@ questions") and from each session's report; they are answered with `deploy/decid
 - **Alternatives:** zxcvbn-ts (MIT; more precise, a dependency of a few hundred kB).
 - **Status:** Decided
 - **Decision (2026-12-01):** the owner chose the own lightweight meter. Session 62 applies it.
+- **Applied (session 62):** `core/forms/password-estimate.js` (estimator) and
+  `core/forms/password-strength.js` (component, started by `core/app.js`); see D-62-02 and
+  `docs/frontend.md`, "Password strength".
+
+## D-62-02 — Strength meter details: common-password list, confirmations, minimum length
+
+- **Where:** session 62; `modules/Core/Assets/js/forms/password-*.js`,
+  `modules/Core/Assets/data/common-passwords.json`, `tools/common-passwords.php`.
+- **Problem:** D-62-01 leaves open where the list of common passwords comes from, whether
+  confirmation fields get a meter, and how the meter treats a password below the minimum.
+- **Proposal (applied):**
+  - The list is **generated from Shield's dictionary** (which the server's `DictionaryValidator`
+    already refuses): the 3,000 letter-only words with the most variants in it (`Password1`,
+    `p@ssw0rd!` count for `password`), ≈ 26 kB, regenerated with `php tools/common-passwords.php`
+    after a Shield update; a test checks every entry is in Shield's dictionary and the file is up
+    to date. Shield's dictionary is not ordered by frequency, so "most variants" stands for "most
+    common".
+  - A **confirmation** field (a second new-password field of the same form after one with a
+    meter) gets no meter, without any attribute; `data-no-strength` opts any field out.
+  - Below the server's minimum length the score is **at most 1** ("weak") and the minimum is shown
+    as an unticked requirement; the meter never blocks the form.
+  - The user's own data: elements marked `data-strength-user` (a form field's value, or the
+    attribute's words), looked up in the field's form.
+  - The backup password (Backup module, `autocomplete="new-password"`) gets the meter too, with
+    the backup's own minimum length.
+- **Alternatives:** a hand-written list of top passwords (no link with what the server refuses);
+  a meter on the confirmation too (noise, it repeats the first one); refusing to submit below a
+  score (the owner wants the server's rules to be the only rule).
+- **Status:** Accepted (proposal)
 
 ## D-63-01 — CSV import of users: a password in the file or an invitation link by email
 

@@ -39,6 +39,11 @@ menu bar reads **Administration** (or **My account** when you have no back-offic
 
 - The eye button next to every password field shows what you typed (**Show the password**) and
   hides it again; the password is always hidden again when the form is sent.
+- Where you choose a **new** password (your profile's password change, the reset form, a new user
+  or the installer) a bar under the field shows how strong it is while you type (**Strength: very
+  weak** … **very strong**), with one tip ("Avoid common passwords…", "Add more words or
+  characters.") and the minimum length, ticked once reached. It is only a guide: the server's rules
+  decide (a long phrase of several words is both strong and easy to remember).
 
 - **Remember me on this device** (when offered) keeps you signed in on that browser for a
   limited number of days (14 by default). Do not use it on shared computers.

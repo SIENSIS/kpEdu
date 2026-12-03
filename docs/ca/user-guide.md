@@ -41,6 +41,12 @@ barra diu **Administració** (o **El meu compte** si no tens cap pantalla de l'a
 - El botó de l'ull al costat de cada camp de contrasenya mostra el que has escrit (**Mostra la
   contrasenya**) i el torna a amagar; la contrasenya sempre torna a quedar amagada en enviar el
   formulari.
+- On tries una contrasenya **nova** (el canvi de contrasenya del perfil, el formulari de
+  restabliment, un usuari nou o l'instal·lador), una barra sota el camp mostra si és segura mentre
+  escrius (**Seguretat: molt feble** … **molt forta**), amb un consell («Evita les contrasenyes
+  habituals…», «Afegeix-hi més paraules o caràcters.») i la llargada mínima, marcada quan s'arriba.
+  És només una guia: les regles del servidor són les que decideixen (una frase llarga de diverses
+  paraules és alhora segura i fàcil de recordar).
 
 - **Recorda'm en aquest dispositiu** (si apareix) manté la sessió oberta en aquest navegador durant
   uns quants dies (14 per defecte). No ho facis servir en ordinadors compartits.

@@ -45,7 +45,12 @@ mode"), the profile and "my sessions" on top of Shield.
   in the session; checked once with `hash_equals()`; enforced in every environment.
 - **Passwords:** Shield's local validators (composition, dictionary, personal information; never
   the "pwned" API), minimum `Auth.minimumPasswordLength` (8, 12 recommended), copied into
-  `config('Auth')` on every request by `AuthPolicy::apply()`.
+  `config('Auth')` on every request by `AuthPolicy::apply()`. Every new-password field shows the
+  Core's strength meter while typing (`core/forms/password-strength.js`, D-62-01; the views print
+  the minimum as `data-strength-min` and mark the user's email and name with
+  `data-strength-user`; `docs/frontend.md`, "Password strength"); it is only feedback: these
+  validators stay the only rule. Its bundled list of common passwords is a subset of Shield's
+  dictionary (`php tools/common-passwords.php` after updating Shield).
 - **Email links:** tokens of 48 hex characters, stored as SHA-256, single use, valid
   `Auth.magicLinkLifetime` (1 hour). Security emails are sent inline with a 5-second SMTP timeout
   and logged (kind and user id).

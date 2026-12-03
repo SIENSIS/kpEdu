@@ -40,6 +40,12 @@ barra dice **Administración** (o **Mi cuenta** si no tienes ninguna pantalla de
 - El botón del ojo junto a cada campo de contraseña muestra lo que has escrito (**Mostrar la
   contraseña**) y lo vuelve a ocultar; la contraseña siempre vuelve a quedar oculta al enviar el
   formulario.
+- Donde eliges una contraseña **nueva** (el cambio de contraseña del perfil, el formulario de
+  restablecimiento, un usuario nuevo o el instalador), una barra bajo el campo muestra si es segura
+  mientras escribes (**Seguridad: muy débil** … **muy fuerte**), con un consejo («Evita las
+  contraseñas habituales…», «Añade más palabras o caracteres.») y la longitud mínima, marcada al
+  alcanzarla. Es solo una guía: deciden las reglas del servidor (una frase larga de varias palabras
+  es a la vez segura y fácil de recordar).
 
 - **Recuérdame en este dispositivo** (si aparece) mantiene la sesión abierta en ese navegador
   durante unos días (14 por defecto). No lo uses en ordenadores compartidos.
