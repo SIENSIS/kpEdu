@@ -28,8 +28,8 @@ $badge = static fn (string $status): string => match ($status) {
                         <li><?= esc(lang('Users.import.helpGroups')) ?></li>
                         <li><?= esc(lang('Users.import.helpLimits', [$maxSize, $maxRows])) ?></li>
                     </ul>
-                    <p><a href="<?= esc(backend_url('users/import/template'), 'attr') ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1" aria-hidden="true"></i><?= esc(lang('Users.import.template')) ?></a></p>
-                    <form action="<?= esc(backend_url('users/import'), 'attr') ?>" method="post" enctype="multipart/form-data">
+                    <p><a href="<?= esc(backend_url('users/import-csv/template'), 'attr') ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download me-1" aria-hidden="true"></i><?= esc(lang('Users.import.template')) ?></a></p>
+                    <form action="<?= esc(backend_url('users/import-csv'), 'attr') ?>" method="post" enctype="multipart/form-data">
                         <?= csrf_field() ?>
                         <div class="mb-3">
                             <label for="import-file" class="form-label"><?= esc(lang('Users.import.file')) ?></label>
@@ -78,12 +78,14 @@ $badge = static fn (string $status): string => match ($status) {
                             <td><?= esc((string) $row['name']) ?></td>
                             <td><?= esc(implode(', ', (array) $row['groups'])) ?></td>
                             <td class="small">
-                                <?php if ($row['password']): ?>
+                                <?php if ($row['status'] !== 'create'): ?>
+                                    —
+                                <?php elseif ($row['password']): ?>
                                     <?= esc(lang($row['must_change'] ? 'Users.import.passwordMustChange' : 'Users.import.passwordGiven')) ?>
                                 <?php else: ?>
                                     <?= esc(lang('Users.import.invitation')) ?>
                                 <?php endif ?>
-                                <?php if (! $row['active']): ?><br><?= esc(lang('Users.import.inactive')) ?><?php endif ?>
+                                <?php if ($row['status'] === 'create' && ! $row['active']): ?><br><?= esc(lang('Users.import.inactive')) ?><?php endif ?>
                             </td>
                         </tr>
                     <?php endforeach ?>
@@ -91,12 +93,12 @@ $badge = static fn (string $status): string => match ($status) {
             </table>
         </div>
     </div>
-    <form action="<?= esc(backend_url('users/import/confirm'), 'attr') ?>" method="post" class="d-flex flex-wrap gap-2">
+    <form action="<?= esc(backend_url('users/import-csv/confirm'), 'attr') ?>" method="post" class="d-flex flex-wrap gap-2">
         <?= csrf_field() ?>
         <?php if ($preview['counts']['create'] > 0): ?>
             <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1" aria-hidden="true"></i><?= esc(lang('Users.import.confirm', [$preview['counts']['create']])) ?></button>
         <?php endif ?>
-        <a href="<?= esc(backend_url('users/import'), 'attr') ?>" class="btn btn-outline-secondary"><?= esc(lang('Users.import.again')) ?></a>
+        <a href="<?= esc(backend_url('users/import-csv'), 'attr') ?>" class="btn btn-outline-secondary"><?= esc(lang('Users.import.again')) ?></a>
     </form>
 <?php endif ?>
 <?= $this->endSection() ?>

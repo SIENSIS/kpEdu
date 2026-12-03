@@ -10,7 +10,7 @@ use Modules\Core\Crud\CrudFactory;
  *
  * - `backend/users/access/<masked id>`: a user's groups and individual permissions
  *   (`users-users.access` + `reauth`);
- * - `backend/users/import…`: CSV import with a preview (`users-users.import` + `reauth`);
+ * - `backend/users/import-csv…`: CSV import with a preview (`users-users.import` + `reauth`);
  * - `backend/users/bulk-groups`: group change of the list's selection (`users-users.access` + `reauth`);
  * - `backend/users/permissions`: the permission matrix (`users-matrix.view`; saving needs
  *   `users-matrix.edit` + `reauth`);
@@ -28,12 +28,13 @@ $routes->group(backend_path('users'), ['namespace' => 'Modules\Users\Controllers
     $routes->get('access/(:segment)', 'Access::show/$1', $access + ['as' => 'users-access']);
     $routes->post('access/(:segment)', 'Access::save/$1', $access);
 
-    // CSV import (D-63-01): every step needs the permission and a recent re-authentication.
+    // CSV import (D-63-01, D-63-03): every step needs the permission and a recent
+    // re-authentication. Not `import`: that path is kpcrudy's own import of the users' CRUD.
     $import = ['filter' => ['can:users-users.import', 'reauth']];
-    $routes->get('import', 'Import::index', $import + ['as' => 'users-import']);
-    $routes->get('import/template', 'Import::template', ['filter' => 'can:users-users.import']);
-    $routes->post('import', 'Import::upload', ['filter' => ['can:users-users.import', 'reauth', 'ratelimit:uploads']]);
-    $routes->post('import/confirm', 'Import::confirm', $import);
+    $routes->get('import-csv', 'Import::index', $import + ['as' => 'users-import']);
+    $routes->get('import-csv/template', 'Import::template', ['filter' => 'can:users-users.import']);
+    $routes->post('import-csv', 'Import::upload', ['filter' => ['can:users-users.import', 'reauth', 'ratelimit:uploads']]);
+    $routes->post('import-csv/confirm', 'Import::confirm', $import);
 
     // Bulk group change of the users list's selection (kept in the session).
     $routes->get('bulk-groups', 'BulkGroups::show', $access + ['as' => 'users-bulk-groups']);

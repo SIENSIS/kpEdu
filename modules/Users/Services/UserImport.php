@@ -15,7 +15,7 @@ use Modules\Core\Permissions\EscalationGuard;
 use Throwable;
 
 /**
- * CSV import of user accounts (D-63-01; `backend/users/import`, `users-users.import`):
+ * CSV import of user accounts (D-63-01; `backend/users/import-csv`, `users-users.import`):
  *
  * 1. `preview()` reads the file (UTF-8, header row, `,` or `;`) and checks every row without
  *    writing anything: email (required, valid, not in the file twice; an existing account is
@@ -278,7 +278,8 @@ final class UserImport
             } elseif (isset($usernames[strtolower($username)]) || model(UserModel::class)->where('username', $username)->countAllResults() > 0) {
                 $errors[] = lang('Users.import.errUsernameTaken', [$username]);
             }
-        } elseif ($email !== '') {
+        } elseif ($status === 'create' && $errors === []) {
+            // Only for an account that will be created (not for a skipped or invalid row).
             $username = $this->username($email, $usernames);
         }
 

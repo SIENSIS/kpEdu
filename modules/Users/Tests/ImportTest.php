@@ -143,7 +143,7 @@ final class ImportTest extends UsersTestCase
         $preview = (new UserImport())->preview($csv, $admin, 100);
         $name    = ImportPreviews::save($preview['rows'], (int) $admin->id);
 
-        $this->send('POST', 'backend/users/import/confirm', [], [Import::SESSION => $name] + $_SESSION)->assertRedirectTo(site_url('backend/users'));
+        $this->send('POST', 'backend/users/import-csv/confirm', [], [Import::SESSION => $name] + $_SESSION)->assertRedirectTo(site_url('backend/users'));
         $this->assertNull(ImportPreviews::load($name, (int) $admin->id), 'The preview is deleted after the import.');
 
         $users = model(UserModel::class);
@@ -176,7 +176,7 @@ final class ImportTest extends UsersTestCase
         $this->assertTrue(service('passwords')->verify('Iris-first-passphrase-7', (string) $users->findById($invited->id)?->password_hash));
 
         $this->login('boss@example.com');
-        $this->send('POST', 'backend/users/import/confirm', [], [Import::SESSION => $name] + $_SESSION)->assertRedirectTo(site_url('backend/users/import'));
+        $this->send('POST', 'backend/users/import-csv/confirm', [], [Import::SESSION => $name] + $_SESSION)->assertRedirectTo(site_url('backend/users/import-csv'));
         $this->assertSame(3, db_connect()->table('activity_log')->where('action', 'user_created')->countAllResults());
     }
 
@@ -198,26 +198,26 @@ final class ImportTest extends UsersTestCase
     public function testThePermissionAndTheReauthenticationAreRequired(): void
     {
         $this->loginWith('users-users.list', 'users-users.add');
-        $this->send('GET', 'backend/users/import')->assertStatus(403);
-        $this->send('GET', 'backend/users/import/template')->assertStatus(403);
-        $this->send('POST', 'backend/users/import/confirm')->assertStatus(403);
+        $this->send('GET', 'backend/users/import-csv')->assertStatus(403);
+        $this->send('GET', 'backend/users/import-csv/template')->assertStatus(403);
+        $this->send('POST', 'backend/users/import-csv/confirm')->assertStatus(403);
 
         $admin = $this->admin();
         $name  = ImportPreviews::save([['line' => 2, 'email' => 'late@example.com', 'username' => 'late', 'name' => '', 'groups' => ['user'], 'hash' => null, 'password' => false, 'must_change' => false, 'active' => true, 'status' => 'create', 'messages' => []]], (int) $admin->id);
         $this->later(16 * 60);
-        $this->send('POST', 'backend/users/import/confirm', [], [Import::SESSION => $name] + $_SESSION)->assertRedirectTo(site_url('auth/reauth'));
+        $this->send('POST', 'backend/users/import-csv/confirm', [], [Import::SESSION => $name] + $_SESSION)->assertRedirectTo(site_url('auth/reauth'));
         $this->assertNull(model(UserModel::class)->findByCredentials(['email' => 'late@example.com']));
     }
 
     public function testTheScreenAndTheTemplate(): void
     {
         $this->admin();
-        $this->send('GET', 'backend/users')->assertSee(backend_url('users/import'));
-        $screen = $this->send('GET', 'backend/users/import');
+        $this->send('GET', 'backend/users')->assertSee(backend_url('users/import-csv'));
+        $screen = $this->send('GET', 'backend/users/import-csv');
         $screen->assertOK();
         $screen->assertSee('multipart/form-data');
 
-        $template = $this->send('GET', 'backend/users/import/template');
+        $template = $this->send('GET', 'backend/users/import-csv/template');
         $template->assertOK();
         $this->assertStringContainsString('text/csv', $template->response()->getHeaderLine('Content-Type'));
         $this->assertStringStartsWith(implode(',', UserImport::COLUMNS), (string) $template->response()->getBody());

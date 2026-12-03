@@ -14,7 +14,7 @@ use Modules\Users\Services\ImportPreviews;
 use Modules\Users\Services\UserImport;
 
 /**
- * Users › Import (`backend/users/import`, `users-users.import` + `reauth` on the routes; D-63-01):
+ * Users › Import (`backend/users/import-csv`, `users-users.import` + `reauth` on the routes; D-63-01):
  * upload a CSV (checked by the Storage service's `UploadValidator`: `.csv` only, at most
  * `Users.importMaxSize` KB), see every row's result, then confirm. The uploaded file is read in
  * the upload request and never stored; the preview (no plain passwords: hashes only) waits in
@@ -49,13 +49,13 @@ final class Import extends BackendController
         $file = $this->request->getFile('file');
 
         if ($file === null || ! $file->isValid()) {
-            return redirect()->to(backend_url('users/import'))->with('error', lang('Users.import.noFile'));
+            return redirect()->to(backend_url('users/import-csv'))->with('error', lang('Users.import.noFile'));
         }
 
         try {
             service('storage')->validator()->validate($file->getTempName(), $file->getClientName(), self::uploadRules());
         } catch (UploadRefused $e) {
-            return redirect()->to(backend_url('users/import'))->with('error', $e->getMessage());
+            return redirect()->to(backend_url('users/import-csv'))->with('error', $e->getMessage());
         }
 
         $contents = (string) file_get_contents($file->getTempName());
@@ -63,7 +63,7 @@ final class Import extends BackendController
         $preview = (new UserImport())->preview($contents, $this->actor(), self::maxRows());
 
         if ($preview['error'] !== null) {
-            return redirect()->to(backend_url('users/import'))->with('error', $preview['error']);
+            return redirect()->to(backend_url('users/import-csv'))->with('error', $preview['error']);
         }
 
         $this->keep($preview['rows']);
@@ -78,7 +78,7 @@ final class Import extends BackendController
         $this->forget();
 
         if ($rows === null) {
-            return redirect()->to(backend_url('users/import'))->with('error', lang('Users.import.expired'));
+            return redirect()->to(backend_url('users/import-csv'))->with('error', lang('Users.import.expired'));
         }
 
         $result  = (new UserImport())->import($rows, $this->actor());
