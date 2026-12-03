@@ -125,17 +125,17 @@ $aria    = static fn (string $field): string => isset($errors[$field]) ? ' aria-
                     <div class="card-body row g-3">
                         <div class="col-12 col-md-6">
                             <label for="adminUsername" class="form-label"><?= esc(lang('Install.form.username')) ?></label>
-                            <input type="text" class="form-control<?= $invalid('adminUsername') ?>" id="adminUsername" name="adminUsername" value="<?= esc($options->adminUsername) ?>" autocomplete="username" required<?= $aria('adminUsername') ?>>
+                            <input type="text" class="form-control<?= $invalid('adminUsername') ?>" id="adminUsername" name="adminUsername" value="<?= esc($options->adminUsername) ?>" autocomplete="username" data-strength-user required<?= $aria('adminUsername') ?>>
                             <?= $error('adminUsername') ?>
                         </div>
                         <div class="col-12 col-md-6">
                             <label for="adminEmail" class="form-label"><?= esc(lang('Install.form.email')) ?></label>
-                            <input type="email" class="form-control<?= $invalid('adminEmail') ?>" id="adminEmail" name="adminEmail" value="<?= esc($options->adminEmail) ?>" autocomplete="email" required<?= $aria('adminEmail') ?>>
+                            <input type="email" class="form-control<?= $invalid('adminEmail') ?>" id="adminEmail" name="adminEmail" value="<?= esc($options->adminEmail) ?>" autocomplete="email" data-strength-user required<?= $aria('adminEmail') ?>>
                             <?= $error('adminEmail') ?>
                         </div>
                         <div class="col-12 col-md-6">
                             <label for="adminPassword" class="form-label"><?= esc(lang('Install.form.password')) ?></label>
-                            <input type="password" class="form-control<?= $invalid('adminPassword') ?>" id="adminPassword" name="adminPassword" autocomplete="new-password" minlength="<?= esc((string) $minPassword) ?>" required<?= $aria('adminPassword') ?>>
+                            <input type="password" class="form-control<?= $invalid('adminPassword') ?>" id="adminPassword" name="adminPassword" autocomplete="new-password" minlength="<?= esc((string) $minPassword) ?>" data-strength-min="<?= esc((string) $minPassword) ?>" required<?= $aria('adminPassword') ?>>
                             <div class="form-text"><?= esc(lang('Install.form.passwordHelp', [$minPassword])) ?></div>
                             <?= $error('adminPassword') ?>
                         </div>

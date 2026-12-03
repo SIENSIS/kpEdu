@@ -84,6 +84,8 @@ final class Users extends BackendController
                 'last_active'      => lang('Users.users.lastActive'),
                 'created_at'       => lang('Users.users.created'),
             ])
+            // The user's own data for the password strength meter (core/forms/password-strength.js).
+            ->fieldType('username', 'text', ['attrs' => ['data-strength-user' => true]])
             ->fieldType('active', 'boolean')
             ->fieldType('status', 'select', ['options' => ['banned' => lang('Users.users.statusBanned')]])
             ->fieldType('last_active', 'datetime')
@@ -96,8 +98,8 @@ final class Users extends BackendController
             ->callbackColumn('two_factor', static fn ($value, array $row): string => self::twoFactorBadge((int) ($row['id'] ?? 0)))
             ->callbackColumn('status', static fn ($value, array $row): string => self::statusBadge($row))
             ->callbackColumn('last_active', static fn ($value): string => $value === null || $value === '' ? '—' : ui_date((string) $value, 'datetime'))
-            ->callbackField('email', static fn ($value, ?array $row, array $field): string => self::input('email', 'email', $row === null ? (string) old('email') : UserAccounts::email((int) $row['id']), $field, 'email'))
-            ->callbackField('password', static fn ($value, ?array $row, array $field): string => self::input('password', 'password', '', $field, 'new-password'))
+            ->callbackField('email', static fn ($value, ?array $row, array $field): string => self::input('email', 'email', $row === null ? (string) old('email') : UserAccounts::email((int) $row['id']), $field, 'email', ['data-strength-user' => true]))
+            ->callbackField('password', static fn ($value, ?array $row, array $field): string => self::input('password', 'password', '', $field, 'new-password', ['data-strength-min' => (string) (int) config('Auth')->minimumPasswordLength]))
             ->callbackField('password_confirm', static fn ($value, ?array $row, array $field): string => self::input('password_confirm', 'password', '', $field, 'new-password'))
             ->setPermission('edit', $manage)
             ->defaultOrder('username', 'asc')
@@ -240,14 +242,20 @@ final class Users extends BackendController
      * The input of a field that is not a column of `users` (saved through Shield by the hooks);
      * kpcrudy prints its label, help and wrapper.
      *
-     * @param array<string, mixed> $field
+     * @param array<string, mixed>       $field
+     * @param array<string, string|true> $attributes extra attributes (`true`: without a value)
      */
-    private static function input(string $name, string $type, string $value, array $field, string $autocomplete): string
+    private static function input(string $name, string $type, string $value, array $field, string $autocomplete, array $attributes = []): string
     {
         $invalid = ($field['error'] ?? '') !== '' ? ' is-invalid' : '';
+        $extra   = '';
+
+        foreach ($attributes as $attribute => $attributeValue) {
+            $extra .= ' ' . esc($attribute, 'attr') . ($attributeValue === true ? '' : '="' . esc($attributeValue, 'attr') . '"');
+        }
 
         return '<input type="' . esc($type, 'attr') . '" class="form-control' . $invalid . '" id="' . esc('kp-' . $name, 'attr') . '"'
-            . ' name="' . esc($name, 'attr') . '" value="' . esc($value, 'attr') . '" autocomplete="' . esc($autocomplete, 'attr') . '" required maxlength="254">';
+            . ' name="' . esc($name, 'attr') . '" value="' . esc($value, 'attr') . '" autocomplete="' . esc($autocomplete, 'attr') . '" required maxlength="254"' . $extra . '>';
     }
 
     private static function groupBadges(?User $user): string

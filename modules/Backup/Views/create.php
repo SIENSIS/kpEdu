@@ -23,7 +23,7 @@
                 </div>
             <?php endforeach ?>
         </fieldset>
-        <?= view('Modules\Backup\Views\_field', ['name' => 'password', 'label' => lang('Backup.field.password'), 'type' => 'password', 'help' => lang('Backup.form.passwordHelp', [$minLength]), 'autocomplete' => 'new-password', 'errors' => $errors]) ?>
+        <?= view('Modules\Backup\Views\_field', ['name' => 'password', 'label' => lang('Backup.field.password'), 'type' => 'password', 'help' => lang('Backup.form.passwordHelp', [$minLength]), 'autocomplete' => 'new-password', 'strengthMin' => $minLength, 'errors' => $errors]) ?>
         <?= view('Modules\Backup\Views\_field', ['name' => 'password_confirm', 'label' => lang('Backup.field.passwordConfirm'), 'type' => 'password', 'autocomplete' => 'new-password', 'errors' => $errors]) ?>
         <div class="alert alert-warning mb-0" role="note"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i><?= esc(lang('Backup.form.passwordWarning')) ?></div>
         <?php $fields = (string) ob_get_clean() ?>
