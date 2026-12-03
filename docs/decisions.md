@@ -345,6 +345,10 @@ questions") and from each session's report; they are answered with `deploy/decid
 | D-57-03 | 57 | Collapsible folder tree in the file manager: initial state, remembered state, filter, keyboard | Accepted (proposal) |
 | D-58-01 | 58 | The impersonated user's forced steps (password change, 2FA set-up) do not apply while impersonating | Accepted (proposal) |
 | D-58-02 | 58 | One public header partial (`site_header`) for the public and auth layouts; Caparrella's account link and switches in the menu bar | Accepted (proposal) |
+| D-59-01 | 59 | CI on PHP 8.3 only; MariaDB and e2e only on `main` and by hand | Decided |
+| D-62-01 | 62 | Password strength meter: own lightweight estimator, no library | Decided |
+| D-63-01 | 63 | CSV import of users: a password in the file or an invitation link by email | Decided |
+| D-64-01 | 64 | Permission matrix: one group at a time | Decided |
 
 ## D-00-01 — Branch names and pushing to `main`
 
@@ -3537,3 +3541,46 @@ questions") and from each session's report; they are answered with `deploy/decid
 - **Alternatives:** raise the top bar's z-index above the sticky header (keeps the tools apart from the menu); a separate auth header (two places to keep in sync).
 - **Status:** Accepted (proposal)
 - **Applied in:** `themes/default/Views/partials/site_header.php`, `layouts/public.php`, `layouts/auth.php`, `Assets/css/theme.css`; `themes/caparrella/Views/partials/site_header.php`, `partials/topbar.php`, `layouts/public.php`, `Assets/css/theme.css`; `docs/themes.md`.
+
+## D-59-01 — CI on PHP 8.3 only; MariaDB and e2e only on `main` and by hand
+
+- **Where:** owner's review of 2026-12-01; `.github/workflows/ci.yml`; `docs/development.md`.
+- **Problem:** every job runs on PHP 8.2, 8.3 and 8.4 and twice per pull request (push and
+  pull_request), which slows development; the software runs on PHP 8.3.x.
+- **Proposal:** one `checks` job on 8.3 per pull request (plus gitleaks); `push` only on `main`;
+  MariaDB and Playwright only on `main` and with `workflow_dispatch`.
+- **Alternatives:** A) only 8.3, everything on every pull request; B) everything manual.
+- **Status:** Decided
+- **Decision (2026-12-01):** the owner chose the proposal ("8.3 + MariaDB/e2e només a main").
+  Session 59 applies it.
+
+## D-62-01 — Password strength meter: own lightweight estimator, no library
+
+- **Where:** owner's review of 2026-12-01; session 62.
+- **Problem:** new-password fields give no feedback on the password's strength.
+- **Proposal:** a Core component with an own estimator (length, classes, sequences, a bundled list
+  of common passwords, the user's own data); the server's rules stay the only rule.
+- **Alternatives:** zxcvbn-ts (MIT; more precise, a dependency of a few hundred kB).
+- **Status:** Decided
+- **Decision (2026-12-01):** the owner chose the own lightweight meter. Session 62 applies it.
+
+## D-63-01 — CSV import of users: a password in the file or an invitation link by email
+
+- **Where:** owner's review of 2026-12-01; session 63; Users module.
+- **Problem:** accounts can only be created one by one.
+- **Proposal:** both: a row with a password uses it (with a `must_change` column); a row without
+  one gets a single-use, time-limited link by email to set the password; a preview before
+  anything is written; groups only through the escalation rules.
+- **Alternatives:** A) only invitation links (no passwords in files); B) only passwords in the file.
+- **Status:** Decided
+- **Decision (2026-12-01):** the owner chose both ways. Session 63 applies it.
+
+## D-64-01 — Permission matrix: one group at a time
+
+- **Where:** owner's review of 2026-12-01; `backend/users/permissions`; session 64.
+- **Problem:** a column per group makes the matrix dense with many groups.
+- **Proposal:** a group selector (tabs or a select, `?group=` in the URL) and that group's
+  permissions with a search.
+- **Alternatives:** keep the table with a column filter.
+- **Status:** Decided
+- **Decision (2026-12-01):** the owner chose one group at a time. Session 64 applies it.
