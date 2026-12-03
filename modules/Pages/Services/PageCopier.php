@@ -36,6 +36,7 @@ final class PageCopier
                 'position'       => (int) $row['position'] + 1,
                 'template'       => $row['template'],
                 'layout'         => $row['layout'] ?? 'article',
+                'show_title'     => (int) ($row['show_title'] ?? 1),
                 'status'         => 'draft',
                 'publish_at'     => null,
                 'visibility'     => $row['visibility'],

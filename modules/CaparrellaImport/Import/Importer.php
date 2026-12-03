@@ -29,6 +29,7 @@ use Modules\Menus\Services\MenuRepository;
 use Modules\News\Search\NewsSearch;
 use Modules\News\Services\NoticeCalendar;
 use Modules\News\Services\Publisher;
+use Modules\Pages\Services\ArticleConverter;
 use Modules\Pages\Services\PageSections;
 use Modules\Pages\Services\PageSlugs;
 use Modules\Pages\Services\PageTree;
@@ -349,6 +350,7 @@ final class Importer
                 'position'   => (int) $node['position'],
                 'template'   => (string) $node['template'],
                 'layout'     => $sections ? 'sections' : 'article',
+                'show_title' => $sections ? 0 : 1, // an article becomes a Text section below (D-67-01)
                 'visibility' => 'public',
                 'updated_at' => $now,
             ];
@@ -672,6 +674,10 @@ final class Importer
         if ($row['layout'] !== 'sections') {
             $html = implode("\n", array_map(fn (array $block): string => $this->html((string) ($block['html'] ?? ''), 'modules/pages'), $blocks));
             $db->table('page_translations')->where('page_id', $id)->where('locale', $this->locale)->update(['body' => HtmlSanitizer::clean($html)]);
+            // Every page is built from sections (D-67-01): the text becomes a Text section (the
+            // sections of an earlier import of this page are replaced).
+            (new PageSections())->deleteAll($id);
+            (new ArticleConverter())->convert($id);
         } else {
             // Built from sections: the article text of an earlier import is not shown any more.
             $db->table('page_translations')->where('page_id', $id)->update(['body' => '']);

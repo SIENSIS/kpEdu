@@ -26,7 +26,7 @@ use Modules\Core\Config\ModuleManifest;
 final class Module extends ModuleManifest
 {
     public string $name    = 'Pages';
-    public string $version = '0.2.0';
+    public string $version = '0.3.0';
     public string $icon    = 'bi bi-file-earmark-richtext';
     public array $requires = ['Core' => '^1.0', 'Auth' => '^0.2'];
 
@@ -78,6 +78,7 @@ final class Module extends ModuleManifest
         \Modules\Pages\Sections\LogosSection::class,
         \Modules\Pages\Sections\EmbedSection::class,
         \Modules\Pages\Sections\BlockSection::class,
+        \Modules\Pages\Sections\SubpagesSection::class,
     ];
 
     /** Ready-made page models ("New page from a model", D-47-02): generic only (D-47-01). */

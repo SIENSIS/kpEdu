@@ -54,7 +54,6 @@ $routes->group(backend_path('pages'), ['namespace' => 'Modules\Pages\Controllers
     $routes->get('(:num)/sections/(:num)', 'Sections::edit/$1/$2');
     $routes->post('(:num)/sections/save', 'Sections::save/$1');
     $routes->post('(:num)/sections/order', 'Sections::order/$1');
-    $routes->post('(:num)/sections/layout', 'Sections::switchLayout/$1');
     $routes->post('(:num)/sections/(:num)/duplicate', 'Sections::duplicate/$1/$2');
     $routes->post('(:num)/sections/(:num)/hide', 'Sections::hide/$1/$2');
     $routes->post('(:num)/sections/(:num)/delete', 'Sections::delete/$1/$2');

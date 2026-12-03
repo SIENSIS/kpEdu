@@ -121,7 +121,9 @@ final class PagesSearch implements SearchSource
                 title: $texts['title'],
                 url: $path,
                 summary: $texts['summary'],
-                body: trim($texts['body'] . ' ' . $this->sectionText($sections, $locale)),
+                // A sections page (every page since D-67-01) keeps its old body only for older
+                // revisions: the index reads its sections.
+                body: trim((($page['layout'] ?? 'article') !== 'sections' ? $texts['body'] : '') . ' ' . $this->sectionText($sections, $locale)),
                 metaTitle: $texts['meta_title'],
                 metaDescription: $texts['meta_description'],
                 date: $updated,

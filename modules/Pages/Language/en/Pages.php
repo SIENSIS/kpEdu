@@ -40,10 +40,12 @@ return [
         'author_id'        => 'Author',
         'created_at'       => 'Created',
         'layout'           => 'Layout',
+        'show_title'       => 'Show the title at the top',
         'sections'         => 'Sections',
         'updated_at'       => 'Updated',
     ],
     'help' => [
+        'showTitle'     => 'The title, the summary and the featured image are shown at the top of the page, before the sections. Turn it off if the page starts with a banner or a carousel that already works as its header.',
         'layout'        => 'Article: the page shows its text. Sections: the page is built with the section editor (banners, links, cards…). The other content is kept.',
         'slug'          => 'Part of the address in this language: lower-case letters, digits and hyphens. Empty: made from the title. Unique among the pages with the same parent.',
         'parent'        => 'The page this one hangs from; its address starts with the parent\'s.',
@@ -98,6 +100,12 @@ return [
     'duplicate'         => 'Duplicate',
     'duplicateConfirm'  => 'Make a draft copy of this page?',
     'duplicatedOk'      => 'Copy created as a draft.',
+    'createdOk'         => 'The page has been created. Write its text (or choose another section in "Content").',
+    'tabs'              => [
+        'label'   => 'Editing the page',
+        'content' => 'Content',
+        'page'    => 'Page',
+    ],
     'copyOf'            => '{0} (copy)',
     'copySlug'          => 'copy',
     'homeBadge'         => 'Home',
@@ -212,6 +220,7 @@ return [
         'media_text'   => ['label' => 'Image and text', 'description' => 'An image on one side and a title, text and button on the other.'],
         'cta'          => ['label' => 'Call to action', 'description' => 'A coloured band with a title, a text and a button.'],
         'text'         => ['label' => 'Text', 'description' => 'Rich text with an optional heading.'],
+        'subpages'     => ['label' => 'Subpages', 'description' => "The list of this page's child pages the visitor may read, with their summaries."],
         'fields'       => [
             'block' => 'Block',
             'testimonials' => 'Testimonials',
@@ -252,6 +261,7 @@ return [
             'columns'         => 'Columns',
             'imageSide'       => 'Side of the image',
             'column'          => 'Width of the text',
+            'subpagesStyle'   => 'Display',
         ],
         'help'         => [
             'carouselLabel' => 'Read by screen readers, e.g. "School news".',
@@ -294,6 +304,10 @@ return [
         'columnsWidth' => [
             'narrow' => 'Readable column',
             'wide'   => 'Whole width',
+        ],
+        'subpagesStyles' => [
+            'list'  => 'List',
+            'cards' => 'Cards',
         ],
         'buttons'      => [
             'primary'        => 'Main colour',

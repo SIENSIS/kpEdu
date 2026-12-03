@@ -57,6 +57,7 @@ final class PageModelBuilder
                 'position'   => 0,
                 'template'   => 'default',
                 'layout'     => 'sections',
+                'show_title' => 0, // models start with a banner or a carousel (D-67-01)
                 'status'     => 'draft',
                 'visibility' => 'public',
                 'noindex'    => 0,

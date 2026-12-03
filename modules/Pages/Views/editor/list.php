@@ -1,12 +1,13 @@
 <?php
 /**
  * The section editor of a page (`backend/pages/<id>/sections`) or of a reusable block
- * (`backend/pages/blocks/<id>/sections`): a page's layout switch, the toolbar and the ordered
+ * (`backend/pages/blocks/<id>/sections`): a page's tab bar (D-67-01), the toolbar and the ordered
  * list of sections (`pages/section-list`: drag and drop and keyboard; the up/down buttons also
  * work without JavaScript, one move per request).
  *
  * @var string                     $layout
  * @var array<string, mixed>|null  $page   the page (null for a block)
+ * @var string|null                $tabs   a page's tab bar (Pages::tabs())
  * @var string|null                $notice a block's help text
  * @var list<array{section: \Modules\Core\Sections\SectionData, type: \Modules\Core\Sections\SectionType|null, summary: string, warnings: list<array{message: string, link?: array{url: string, label: string}}>}> $rows
  * @var string                     $baseUrl
@@ -14,21 +15,13 @@
  * @var bool                       $full
  */
 $page   ??= null;
+$tabs   ??= null;
 $notice ??= null;
 ?>
 <?= $this->extend($layout) ?>
 <?= $this->section('content') ?>
-<?php if (is_array($page)): ?>
-    <?php $sectionsMode = ($page['layout'] ?? 'article') === 'sections'; ?>
-    <form method="post" action="<?= esc($baseUrl . '/layout', 'attr') ?>" class="alert <?= $sectionsMode ? 'alert-success' : 'alert-info' ?> d-flex flex-wrap align-items-center gap-2" role="status">
-        <?= csrf_field() ?>
-        <i class="bi <?= $sectionsMode ? 'bi-check-circle' : 'bi-info-circle' ?>" aria-hidden="true"></i>
-        <span class="me-auto"><?= esc(lang($sectionsMode ? 'Pages.sections.modeSections' : 'Pages.sections.modeArticle')) ?></span>
-        <input type="hidden" name="layout" value="<?= $sectionsMode ? 'article' : 'sections' ?>">
-        <button type="submit" class="btn btn-sm <?= $sectionsMode ? 'btn-outline-secondary' : 'btn-primary' ?>" data-confirm="<?= esc(lang($sectionsMode ? 'Pages.sections.useArticleConfirm' : 'Pages.sections.useSectionsConfirm'), 'attr') ?>">
-            <?= esc(lang($sectionsMode ? 'Pages.sections.useArticle' : 'Pages.sections.useSections')) ?>
-        </button>
-    </form>
+<?php if (is_string($tabs ?? null)): ?>
+    <?= $tabs ?>
 <?php elseif (is_string($notice) && $notice !== ''): ?>
     <p class="alert alert-info d-flex gap-2"><i class="bi bi-info-circle" aria-hidden="true"></i><span><?= esc($notice) ?></span></p>
 <?php endif ?>

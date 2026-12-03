@@ -13,8 +13,8 @@ use Modules\Pages\Services\Revisions;
 
 /**
  * Pages built from sections (D-45-01): the editor at `backend/pages/<id>/sections` (permissions
- * and forged posts), ordering, hide, duplicate and delete, revisions that restore sections,
- * switching the layout, and the public rendering of each type in the full-width layout.
+ * and forged posts), ordering, hide, duplicate and delete, revisions that restore sections
+ * and the public rendering of each type in the full-width layout.
  *
  * @internal
  */
@@ -174,30 +174,6 @@ final class PageSectionsTest extends PagesTestCase
 
         (new Revisions())->restore($page, $first, null);
         $this->assertSame(['Primera versió'], $this->order($page));
-    }
-
-    public function testSwitchingTheLayoutKeepsTheOtherContent(): void
-    {
-        $page = $this->page('Qui som');
-        $this->textSection($page, 'Una secció');
-        $this->editor();
-
-        $this->assertStringContainsString('<p>Text de Qui som</p>', $this->body('GET', 'qui-som'), 'Article: the body.');
-
-        $this->send('POST', 'backend/pages/' . $page . '/sections/layout', ['layout' => 'sections']);
-        $this->assertSame('sections', $this->row($page)['layout']);
-        $html = $this->body('GET', 'qui-som');
-        $this->assertStringContainsString('<p>Una secció</p>', $html);
-        $this->assertStringNotContainsString('Text de Qui som', $html);
-        $this->assertStringContainsString('site-main-full', $html, 'Full-width layout.');
-
-        $this->send('POST', 'backend/pages/' . $page . '/sections/layout', ['layout' => 'article']);
-        $this->assertStringContainsString('<p>Text de Qui som</p>', $this->body('GET', 'qui-som'));
-        $this->assertSame(1, (new PageSections())->count($page), 'The sections are kept.');
-        $this->assertSame('<p>Text de Qui som</p>', (string) $this->text($page)['body'], 'The body is kept.');
-
-        $this->send('POST', 'backend/pages/' . $page . '/sections/layout', ['layout' => 'evil']);
-        $this->assertSame('article', $this->row($page)['layout']);
     }
 
     public function testEachTypeRendersItsMarkup(): void
