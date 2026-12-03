@@ -19,7 +19,7 @@ $hasSidebar = ! $fullWidth && theme()->regions()->has('sidebar') && theme()->has
 <head>
 <?= $this->include(theme_resolve('partials/head')) ?>
 </head>
-<body class="layout-public theme-caparrella <?= esc($images, 'attr') ?> theme-font-<?= esc($font) ?> d-flex flex-column min-vh-100">
+<body class="layout-public theme-caparrella <?= esc($images) ?> theme-font-<?= esc($font) ?> d-flex flex-column min-vh-100">
 <a class="visually-hidden-focusable skip-link" href="#main"><?= esc(lang('Core.ui.skipToContent')) ?></a>
 <?= theme_partial('site_header') ?>
 <main id="main" class="site-main flex-grow-1<?= $fullWidth ? ' site-main-full' : ' py-4' ?>" tabindex="-1">
