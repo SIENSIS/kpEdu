@@ -346,6 +346,9 @@ questions") and from each session's report; they are answered with `deploy/decid
 | D-58-01 | 58 | The impersonated user's forced steps (password change, 2FA set-up) do not apply while impersonating | Accepted (proposal) |
 | D-58-02 | 58 | One public header partial (`site_header`) for the public and auth layouts; Caparrella's account link and switches in the menu bar | Accepted (proposal) |
 | D-59-01 | 59 | CI on PHP 8.3 only; MariaDB and e2e only on `main` and by hand | Applied |
+| D-60-01 | 60 | kpcrudy row menus placed over the page by a Core script (`position: fixed`) | Accepted (proposal) |
+| D-60-02 | 60 | Choices field: the options right after the legend, the hidden input last | Accepted (proposal) |
+| D-60-03 | 60 | Files: a two-row folder toolbar; icon-only secondary actions in a narrow listing | Accepted (proposal) |
 | D-62-01 | 62 | Password strength meter: own lightweight estimator, no library | Decided |
 | D-63-01 | 63 | CSV import of users: a password in the file or an invitation link by email | Decided |
 | D-64-01 | 64 | Permission matrix: one group at a time | Decided |
@@ -3557,6 +3560,66 @@ questions") and from each session's report; they are answered with `deploy/decid
 - **Applied in:** `.github/workflows/ci.yml`, `docs/development.md`, `docs/dependencies.md`,
   `CHANGELOG.md`.
 
+
+## D-60-01 — kpcrudy row menus placed over the page by a Core script
+
+- **Where:** owner's review of 2026-12-01 (Pages › Reusable blocks with one block: the "···" menu
+  opened inside the table, which got a scroll bar); `vendor/siensis/kpcrudy` (`rowActionsMenu()`,
+  `partials/actions_menu.php`, `.kp-menu-list { position: absolute }`); `docs/cruds.md`.
+- **Problem:** the list's `.table-responsive` box (overflow: auto) clips an absolutely positioned
+  menu; with few rows the menu is cut off and the items cannot be clicked.
+- **Proposal (applied):** `core/ui/row-menus.js` (started by `core/app.js`): while a
+  `details.kp-menu` is open its list is placed with `position: fixed` next to the button (below,
+  or above when it does not fit; inside the window; a scroll inside the list when taller than the
+  room), follows scrolling and resizing, closes the other open menus, and Escape closes it with
+  the focus back on the button; on closing the library's positioning is restored. Styles through
+  the CSSOM (no `style` attribute). Requested to kpcrudy in `docs/library-requests.md`.
+- **Alternatives:** `overflow: visible` on `.table-responsive` (loses the horizontal scroll of wide
+  tables on phones); a copy of kpcrudy's list template (forbidden); always buttons instead of the
+  menu (`rowActionsMenu(false)`: too wide with many operations).
+- **Status:** Accepted (proposal)
+- **Applied in:** `modules/Core/Assets/js/ui/row-menus.js`, `modules/Core/Assets/js/app.js`,
+  `tests/e2e/backoffice-layout.spec.mjs`, `docs/cruds.md`, `docs/frontend.md`,
+  `docs/library-requests.md`.
+
+## D-60-02 — Choices field: the options right after the legend
+
+- **Where:** owner's review of 2026-12-01 (the "Topics offered" checkboxes of the contact form
+  section were outside the card, on the right edge); `modules/Core/Views/sections/fields/choices.php`.
+- **Problem:** Bootstrap 5 floats a `legend` (`float: left; width: 100%`) and clears only the
+  element right after it (`legend + *`). The empty hidden input came right after the legend, so
+  the options' flex container (its own formatting context) was placed beside the floated legend,
+  squeezed to the right edge.
+- **Proposal (applied):** the options follow the legend and the hidden input comes last (it still
+  sends an empty value when no box is ticked). The other fieldsets of the project were checked
+  (none puts a hidden input or nothing after its legend). The owner will ask later for a generic
+  form builder; this only fixes the layout.
+- **Alternatives:** `float-none` on the legend (changes its look in every field); `w-100` on the
+  options (works, but keeps the trap for the next field).
+- **Status:** Accepted (proposal)
+- **Applied in:** `modules/Core/Views/sections/fields/choices.php`,
+  `modules/Core/Tests/SectionFieldsTest.php`, `docs/sections.md`.
+
+## D-60-03 — Files: a two-row folder toolbar
+
+- **Where:** owner's review of 2026-12-01 (the folder actions moved when the details panel opened;
+  the owner's image: the location on top, the actions below it); `modules/Files/Views/manager.php`,
+  `Assets/css/file-manager.css`; `docs/files.md`.
+- **Problem:** one wrapping row held the breadcrumbs, the used space and the actions; with the
+  details panel open the listing narrows and the actions wrap differently ("Delete folder" on a
+  second line).
+- **Proposal (applied):** two rows in the card header: the location with the used space on its
+  right, then the folder's actions (`role="toolbar"`, "Folder actions"). A CSS container query on
+  the listing (`max-width: 40rem`) shows the secondary actions as icons (label visually hidden,
+  `title` tooltip), so the row keeps one line with the panel open; Upload keeps its label. The
+  row is hidden when every action is hidden (no rights in the folder). The file's own actions stay
+  only in the details panel.
+- **Alternatives:** a dropdown "More" for the secondary actions (one more click); moving the
+  actions into the page toolbar above the tree (far from the folder they act on).
+- **Status:** Accepted (proposal)
+- **Applied in:** `modules/Files/Views/manager.php`, `modules/Files/Assets/css/file-manager.css`,
+  `modules/Files/Language/{ca,es,en}/Files.php`, `tests/e2e/backoffice-layout.spec.mjs`,
+  `docs/files.md`.
 ## D-62-01 — Password strength meter: own lightweight estimator, no library
 
 - **Where:** owner's review of 2026-12-01; session 62.
