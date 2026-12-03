@@ -46,8 +46,10 @@ top bar with the options `topbarText` and `topbarColor` and the `social` menu, t
 bar and a side panel on small screens; D-56-01,
 [`caparrella-import.md`](caparrella-import.md)).
 
-Caparrella's image options (D-65-01): `imageOverlay` ("Carousel image overlay": `none` shows the
-photos as they are, a slide with text keeping its section's overlay; `soft`, the default, only a
+Caparrella's image options (D-65-01): `imageOverlay` ("Carousel image overlay", for the carousel
+slides whose section's "Colour over the image" is "Theme default"; any other value of the
+section wins, D-66-01: `none` shows the
+photos as they are, a slide with text keeping the dark layer; `soft`, the default, only a
 light gradient where a slide has text, enough for AA contrast; `brand` the photos tinted with the
 school's blue) and `imageTint` ("Card image tint": `none`, the default, photos and logos in their
 colours; `brand` tinted until hovered). The public layout puts them on `<body>` as

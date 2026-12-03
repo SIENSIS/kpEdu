@@ -24,6 +24,19 @@ abstract class PagesSectionType extends SectionType
         'outline-dark'    => 'Pages.sectionTypes.buttons.outlineDark',
     ];
 
+    /**
+     * Layers over a background image (D-66-01): `theme` (the theme's own choice, the default:
+     * the default theme's dark layer, Caparrella's `imageOverlay`), `none` (the photo as it is;
+     * text keeps a minimum scrim), or one of the palette.
+     */
+    public const OVERLAYS = [
+        'theme'   => 'Pages.sectionTypes.overlays.theme',
+        'none'    => 'Pages.sectionTypes.overlays.none',
+        'dark'    => 'Pages.sectionTypes.overlays.dark',
+        'primary' => 'Pages.sectionTypes.overlays.primary',
+        'light'   => 'Pages.sectionTypes.overlays.light',
+    ];
+
     abstract protected function typeName(): string;
 
     public function key(): string
@@ -58,6 +71,23 @@ abstract class PagesSectionType extends SectionType
         $styles = $only === null ? self::BUTTON_STYLES : array_intersect_key(self::BUTTON_STYLES, array_flip($only));
 
         return SelectField::make($name)->label($label)->options($styles)->default($default);
+    }
+
+    /**
+     * The select "Colour over the image" (D-66-01); a stored value no longer offered reads as
+     * `theme`.
+     */
+    protected static function overlay(): SelectField
+    {
+        return SelectField::make('overlay')->label('Pages.sectionTypes.fields.overlay')->options(self::OVERLAYS)->default('theme')->help('Pages.sectionTypes.help.overlay');
+    }
+
+    /**
+     * The overlay value a view prints (`kp-overlay-<value>`): a known value, else `theme`.
+     */
+    public static function overlayValue(mixed $value): string
+    {
+        return is_string($value) && array_key_exists($value, self::OVERLAYS) ? $value : 'theme';
     }
 
     /**

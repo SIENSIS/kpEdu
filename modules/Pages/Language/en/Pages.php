@@ -255,12 +255,15 @@ return [
         ],
         'help'         => [
             'carouselLabel' => 'Read by screen readers, e.g. "School news".',
+            'overlay'       => '"Theme default" uses the layer the site\'s theme chooses (in the Caparrella theme, the option "Carousel image overlay"). "None" shows the photo as it is; a slide with text keeps a soft shade under the text so it stays readable.',
             'rotate' => 'Off by default. When on, a pause button is shown, it stops on hover and on focus, and it never rotates for visitors who asked for less motion.',
             'heroBackground' => 'Optional. A colour of the palette covers it so that the text can be read.',
             'sideImage'      => 'Optional, e.g. a cut-out photo (PNG or WebP with transparency).',
             'linkImage'      => 'Optional: an illustration shown instead of the icon. Mark it decorative: the label already names the link.',
         ],
         'overlays'     => [
+            'theme'   => 'Theme default',
+            'none'    => 'None (the photo as it is)',
             'dark'    => 'Dark',
             'primary' => 'Main colour',
             'light'   => 'Light',

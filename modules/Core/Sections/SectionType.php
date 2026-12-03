@@ -85,6 +85,16 @@ abstract class SectionType
     }
 
     /**
+     * Whether the type's content covers its whole section at full width (D-66-01): then the
+     * section's background cannot be seen, and the form hides "Background" while "Width" is
+     * "Full width" (the stored value is kept).
+     */
+    public function coversSection(): bool
+    {
+        return false;
+    }
+
+    /**
      * Defaults of the common options for a new section of this type.
      *
      * @return array<string, string>

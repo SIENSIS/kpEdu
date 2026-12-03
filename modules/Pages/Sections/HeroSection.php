@@ -47,11 +47,7 @@ final class HeroSection extends PagesSectionType
             LinkField::make('secondary')->label('Pages.sectionTypes.fields.secondaryButton'),
             self::buttonStyle('secondary_style', 'Pages.sectionTypes.fields.secondaryStyle', 'outline-light'),
             ImageField::make('background')->label('Pages.sectionTypes.fields.backgroundImage')->help('Pages.sectionTypes.help.heroBackground'),
-            SelectField::make('overlay')->label('Pages.sectionTypes.fields.overlay')->options([
-                'dark'    => 'Pages.sectionTypes.overlays.dark',
-                'primary' => 'Pages.sectionTypes.overlays.primary',
-                'light'   => 'Pages.sectionTypes.overlays.light',
-            ]),
+            self::overlay(),
             ImageField::make('side_image')->label('Pages.sectionTypes.fields.sideImage')->help('Pages.sectionTypes.help.sideImage'),
             SelectField::make('height')->label('Pages.sectionTypes.fields.height')->options([
                 'm'    => 'Pages.sectionTypes.heights.m',

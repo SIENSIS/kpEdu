@@ -16,7 +16,7 @@ return [
         'topbarTextHelp' => 'Lines separated by "|": an e-mail address is highlighted and linked, and a "Tel: …" line links the phone.',
         'topbarColor'    => 'Top bar colour',
         'imageOverlay'      => 'Carousel image overlay',
-        'imageOverlayHelp'  => 'None: the photos as they are (a slide with text keeps its section\'s overlay). Soft: only a light gradient where a slide has text (so it can be read). Brand: the photos tinted with the school\'s blue.',
+        'imageOverlayHelp'  => 'For carousels whose "Colour over the image" is "Theme default" (a section with another value uses its own). None: the photos as they are (a slide with text keeps a soft shade under the text). Soft: only a light gradient where a slide has text (so it can be read). Brand: the photos tinted with the school\'s blue.',
         'imageOverlayNone'  => 'None',
         'imageOverlaySoft'  => 'Soft',
         'imageOverlayBrand' => 'Brand',

@@ -381,7 +381,10 @@ under the other, over the whole width of the site. No code is needed.
   opens the image large. Images of the public disk are seen by everyone; those of a private folder
   only by signed-in people allowed to see that folder.
 - **Carousel**: slides with an image, a title, a text and a button. It does not move by itself
-  unless you turn on **Rotate by itself** (visitors can then pause it).
+  unless you turn on **Rotate by itself** (visitors can then pause it). **Colour over the
+  image** puts a layer over the photos: **Theme default** (what the site's theme chooses),
+  **None** (the photos as they are), dark, main colour or light. At full width the carousel
+  covers its section, so **Background** is only offered when the width is not full.
 - **Testimonials** (quotes with a photo, name and role) and **Logos** (each logo needs its
   alternative text, the name of the organisation).
 - **Embedded content**: a video, a virtual tour or a map of another site. Only sites an

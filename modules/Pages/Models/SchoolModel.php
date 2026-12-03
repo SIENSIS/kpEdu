@@ -36,7 +36,7 @@ final class SchoolModel extends PagesPageModel
             $slides[] = ['image' => ['key' => $context->image('model-school-slide-' . ($i + 1) . '.png', 1600, 640, $from, $to), 'decorative' => true], 'link' => self::link()];
         }
 
-        $sections[] = new SectionData('pages.carousel', ['slides' => $slides, 'overlay' => 'dark', 'height' => 'm', 'button_style' => 'light', 'rotate' => false, 'interval' => 8], $this->texts($context, fn (string $l): array => [
+        $sections[] = new SectionData('pages.carousel', ['slides' => $slides, 'overlay' => 'theme', 'height' => 'm', 'button_style' => 'light', 'rotate' => false, 'interval' => 8], $this->texts($context, fn (string $l): array => [
             'label'  => $this->text('carousel.label', $l),
             'slides' => [
                 ['image' => '', 'title' => $this->text('carousel.title1', $l), 'text' => $this->text('carousel.text1', $l), 'link' => $this->text('carousel.button', $l)],

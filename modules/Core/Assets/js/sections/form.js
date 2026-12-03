@@ -7,6 +7,7 @@
  *   every attribute),
  *   remove it, move it up or down; the add button disappears when the list is full;
  * - link fields: only the control of the chosen kind of target is shown;
+ * - "Background" is hidden at full width for types that cover the section (D-66-01);
  * - the background image picker is shown only for the background "image"; the alternative texts
  *   of an image only when it is not decorative.
  *
@@ -83,10 +84,17 @@ export function mount(root) {
     };
 
     const background = root.querySelector('[data-option-background]');
+    const backgroundField = root.querySelector('[data-option-background-field]');
     const backgroundImage = root.querySelector('[data-background-image]');
+    const width = root.querySelector('[data-option-width]');
+    // D-66-01: a type whose content covers the section hides "Background" at full width.
+    const covered = () => Boolean(backgroundField?.hasAttribute('data-covers-section') && width?.value === 'full');
     const syncBackground = () => {
+        if (backgroundField) {
+            backgroundField.hidden = covered();
+        }
         if (background && backgroundImage) {
-            backgroundImage.hidden = background.value !== 'image';
+            backgroundImage.hidden = background.value !== 'image' || covered();
         }
     };
 
@@ -95,7 +103,7 @@ export function mount(root) {
             syncLink(event.target.closest('[data-link-field]'));
         } else if (event.target.matches('[data-image-decorative]')) {
             syncImage(event.target.closest('[data-image-field]'));
-        } else if (event.target === background) {
+        } else if (event.target === background || event.target === width) {
             syncBackground();
         }
     });

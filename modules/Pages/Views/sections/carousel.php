@@ -15,7 +15,9 @@ $count    = count($slides);
 $id       = 'kp-carousel-' . (int) ($section->id ?? 0);
 $rotate   = $values['rotate'] === true && $count > 1;
 $interval = max(\Modules\Pages\Sections\CarouselSection::MIN_INTERVAL, (int) ($values['interval'] ?? 8));
-$overlay  = in_array($values['overlay'], ['dark', 'primary', 'light'], true) ? (string) $values['overlay'] : 'dark';
+// D-66-01: `theme` (the theme decides), `none`, `dark`, `primary` or `light`; the class is
+// `kp-overlay-<value>` and the themes' CSS follows it, for slides with and without text.
+$overlay  = \Modules\Pages\Sections\PagesSectionType::overlayValue($values['overlay'] ?? null);
 ?>
 <?php if ($count > 0): ?>
 <div class="kp-carousel" id="<?= esc($id, 'attr') ?>" role="region" aria-roledescription="<?= esc(lang('Pages.carousel.roledescription'), 'attr') ?>" aria-label="<?= esc((string) $values['label'], 'attr') ?>"

@@ -227,7 +227,7 @@ final class PagesDemoSeeder extends DemoSeeder
 
         $gallery = db_connect()->tableExists('folders') && db_connect()->table('folders')->where('disk', 'public')->where('path', 'shared/Imatges web')->countAllResults() > 0;
         $more    = [
-            new SectionData('pages.carousel', ['slides' => $slides, 'overlay' => 'dark', 'height' => 'm', 'button_style' => 'light', 'rotate' => false, 'interval' => 8], $tr(['label' => 'Novetats', 'slides' => $slidesCa], ['label' => 'Novedades', 'slides' => $slidesEs], ['label' => 'News', 'slides' => $slidesEn]), $opts(['background' => 'dark', 'spacing' => 's', 'width' => 'full'])),
+            new SectionData('pages.carousel', ['slides' => $slides, 'overlay' => 'theme', 'height' => 'm', 'button_style' => 'light', 'rotate' => false, 'interval' => 8], $tr(['label' => 'Novetats', 'slides' => $slidesCa], ['label' => 'Novedades', 'slides' => $slidesEs], ['label' => 'News', 'slides' => $slidesEn]), $opts(['background' => 'dark', 'spacing' => 's', 'width' => 'full'])),
             new SectionData('pages.testimonials', ['items' => $people, 'columns' => '3'], $tr(['heading' => 'Què en diuen', 'intro' => '', 'items' => $peopleCa], ['heading' => 'Qué dicen', 'intro' => '', 'items' => $peopleEs], ['heading' => 'What they say', 'intro' => '', 'items' => $peopleEn]), $opts(['background' => 'dark', 'spacing' => 'l'])),
             new SectionData('pages.logos', ['logos' => $logos, 'grayscale' => true], $tr(['heading' => 'Hi col·laboren', 'intro' => '', 'logos' => $logosCa], ['heading' => 'Colaboran', 'intro' => '', 'logos' => $logosCa], ['heading' => 'Partners', 'intro' => '', 'logos' => $logosCa]), $opts([])),
         ];

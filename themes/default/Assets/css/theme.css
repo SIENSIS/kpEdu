@@ -536,6 +536,16 @@ a:not([class]):hover { color: var(--bs-link-hover-color); }
 .kp-overlay-dark .kp-hero-overlay { background: rgba(8, 12, 20, .62); }
 .kp-overlay-primary .kp-hero-overlay { background: color-mix(in srgb, var(--bs-primary) 70%, #000); opacity: .86; }
 .kp-overlay-light .kp-hero-overlay { background: rgba(255, 255, 255, .86); }
+/* D-66-01: "Theme default" is this theme's dark layer; "None" shows the photo as it is, but text
+   keeps a shade under it (white on .6 of #080c14 over white: 5.3:1, AA). */
+.kp-overlay-theme .kp-hero-overlay { background: rgba(8, 12, 20, .62); }
+.kp-overlay-none .kp-hero-overlay { background: none; }
+.kp-hero.kp-overlay-none:has(.kp-hero-body) .kp-hero-overlay { background: rgba(8, 12, 20, .6); }
+@media (min-width: 992px) {
+    .kp-carousel-slide.kp-overlay-none:has(.kp-hero-body) .kp-hero-overlay {
+        background: linear-gradient(90deg, rgba(8, 12, 20, .72) 0%, rgba(8, 12, 20, .62) 66%, rgba(8, 12, 20, .12) 100%);
+    }
+}
 .kp-hero-has-image { color: #fff; }
 .kp-hero-has-image[data-bs-theme=light] { color: #212529; }
 .kp-hero-side-image { max-height: 26rem; width: auto; object-fit: contain; }
