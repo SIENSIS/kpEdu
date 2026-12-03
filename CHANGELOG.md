@@ -9,6 +9,14 @@ manifest.
 
 ## [Unreleased]
 
+### From kpskeletor (session 66, owner's report of 2026-12-03)
+
+- From kpskeletor session 66: the carousel's and hero's "Colour over the image" decides in every
+  theme, with new values "Theme default" and "None" (in Caparrella the option `imageOverlay` used
+  to override it on photo-only slides, such as the imported home carousel); "Background" hidden
+  at full width for the carousel (D-66-01); upstream `4fd98a8`, `565094d`, `7bad92d`, `52cbc5f`
+  (decisions D-66-01, D-67-01: `3b2465c`).
+
 ### From kpskeletor (sessions 59–65, owner's review of 2026-12-01)
 
 - From kpskeletor session 59: GitHub Actions test PHP 8.3 only; MariaDB and end-to-end jobs on
