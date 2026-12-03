@@ -46,6 +46,16 @@ top bar with the options `topbarText` and `topbarColor` and the `social` menu, t
 bar and a side panel on small screens; D-56-01,
 [`caparrella-import.md`](caparrella-import.md)).
 
+Caparrella's image options (D-65-01): `imageOverlay` ("Carousel image overlay": `none` shows the
+photos as they are, a slide with text keeping its section's overlay; `soft`, the default, only a
+light gradient where a slide has text, enough for AA contrast; `brand` the photos tinted with the
+school's blue) and `imageTint` ("Card image tint": `none`, the default, photos and logos in their
+colours; `brand` tinted until hovered). The public layout puts them on `<body>` as
+`cap-overlay-<value>` and `cap-tint-<value>`; `css/theme.css` styles them. The theme's palette
+comes from the logo (`--cap-blue`, `--cap-violet`, `--cap-green`/`--cap-green-text`,
+`--cap-amber`/`--cap-amber-text` and the tints `--cap-*-soft`, with dark-mode variants): the
+plain colours are for decoration, the `-text` ones for text (AA on white and on the tints).
+
 ## Layouts
 
 Every theme chain provides the five layouts of `ThemeManifest::LAYOUTS`; a view extends one with

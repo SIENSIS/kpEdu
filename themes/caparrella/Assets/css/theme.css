@@ -1,18 +1,35 @@
 /*
  * Theme "Caparrella" (child of "default"): the school's identity with a professional, modern
  * finish (the owner's design reference, docs/design/reference-home-sections.webp): the logo's
- * violet blue (deeper, for contrast), its green only in small accents (title bars, the active menu
- * item, the current slide), slate greys, light sections, a horizontal menu, a blue-tinted hero carousel with a wavy edge,
- * icon quick links, photos of the same size. Loaded after the parent's stylesheets and the vendored
- * fonts; colours through CSS custom properties (light and dark). The primary colour and the top
- * bar's colour (--cap-topbar-bg) are theme options.
+ * violet blue (deeper, for contrast) as the main colour, a small palette from the logo for accents
+ * (D-65-01), slate greys, light tinted sections, a horizontal menu, a hero carousel with a wavy
+ * edge, icon quick links, photos of the same size and in their own colours. Loaded after the
+ * parent's stylesheets and the vendored fonts; colours through CSS custom properties (light and
+ * dark). The primary colour, the top bar's colour (--cap-topbar-bg), the carousel's layer
+ * (body class cap-overlay-none|soft|brand) and the cards' tint (cap-tint-none|brand) are options.
+ *
+ * Palette (D-65-01; ratios in deploy-status/65-caparrella-colour/README.md):
+ *   blue   #4553a8  the logo's violet blue (#6d79ce) deepened: text, buttons (6.9:1 on white)
+ *   violet #6d79ce  the logo's own colour: decoration only (marks, circles)
+ *   green  #22c97c  the logo's dot: decoration only; #157a4c for text and fills (5.4:1)
+ *   amber  #f2a33a  the warm drawings of the old site's banners (books, lamp, bus): decoration
+ *                   only; #8a4f00 for text (5.5:1 on white)
+ *   tints  #eceefb / #e7f7ef / #fdf3e1: backgrounds of alternate sections and icon circles
  */
 :root {
     --cap-blue: var(--bs-primary, #4553a8);
     --cap-blue-soft: #eceefb;
     --cap-blue-logo: #6c7acc;
     --cap-blue-deep: #1b1f4d;
-    --cap-green: #1fb974;
+    --cap-violet: #6d79ce;
+    --cap-green: #22c97c;
+    --cap-green-text: #157a4c;
+    --cap-green-soft: #e7f7ef;
+    --cap-amber: #f2a33a;
+    --cap-amber-text: #8a4f00;
+    --cap-amber-soft: #fdf3e1;
+    --cap-cta-bg: var(--cap-green-text);
+    --cap-cta-text: #fff;
     --cap-ink: #0f172a;
     --cap-heading: #16213e;
     --cap-text: #475569;
@@ -40,6 +57,12 @@
 
 [data-bs-theme=dark] {
     --cap-blue-soft: rgba(124, 136, 214, .18);
+    --cap-green-text: #4ade9a;
+    --cap-green-soft: rgba(34, 201, 124, .14);
+    --cap-amber-text: #f5b94a;
+    --cap-amber-soft: rgba(242, 163, 58, .13);
+    --cap-cta-bg: #4ade9a;
+    --cap-cta-text: #0f172a;
     --cap-heading: #e2e8f0;
     --cap-text: #cbd5e1;
     --cap-muted: #94a3b8;
@@ -87,9 +110,15 @@
     background: var(--cap-green);
 }
 .theme-caparrella .kp-section-header.text-center .kp-section-title::before { left: 50%; transform: translateX(-50%); }
+/* The marks take the palette's accents in turn: green, the logo's violet, amber. */
+.theme-caparrella section[data-section-type]:nth-of-type(3n+2) .kp-section-title::before { background: var(--cap-violet); }
+.theme-caparrella section[data-section-type]:nth-of-type(3n) .kp-section-title::before { background: var(--cap-amber); }
 
-/* Every other section on a light surface, as in the reference. */
+/* Every other section on a very light tint of the palette (blue, green, amber in turn). */
 .theme-caparrella section[data-section-type]:nth-of-type(even):not(.kp-bg-dark):not(.kp-bg-primary):not(.kp-bg-image) { background: var(--cap-surface); }
+.theme-caparrella section[data-section-type]:nth-of-type(6n+2):not(.kp-bg-dark):not(.kp-bg-primary):not(.kp-bg-image) { background: var(--cap-blue-soft); }
+.theme-caparrella section[data-section-type]:nth-of-type(6n+4):not(.kp-bg-dark):not(.kp-bg-primary):not(.kp-bg-image) { background: var(--cap-green-soft); }
+.theme-caparrella section[data-section-type]:nth-of-type(6n):not(.kp-bg-dark):not(.kp-bg-primary):not(.kp-bg-image) { background: var(--cap-amber-soft); }
 
 /* ---- Top bar ---- */
 .site-topbar {
@@ -195,6 +224,20 @@
     .site-menu-panel .dropdown-item { border-radius: .5rem; font-size: .9rem; padding: .45rem .75rem; }
 }
 .site-header-cta { white-space: nowrap; }
+/* "Contact us": the logo's green (darkened for white text), the one green button of the page. */
+.theme-caparrella .site-header-cta.btn-primary {
+    --bs-btn-bg: var(--cap-cta-bg);
+    --bs-btn-border-color: var(--cap-cta-bg);
+    --bs-btn-color: var(--cap-cta-text);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--cap-cta-bg) 85%, #000);
+    --bs-btn-hover-border-color: color-mix(in srgb, var(--cap-cta-bg) 85%, #000);
+    --bs-btn-hover-color: var(--cap-cta-text);
+    --bs-btn-active-bg: color-mix(in srgb, var(--cap-cta-bg) 78%, #000);
+    --bs-btn-active-border-color: color-mix(in srgb, var(--cap-cta-bg) 78%, #000);
+    --bs-btn-active-color: var(--cap-cta-text);
+}
+.site-topbar a.site-topbar-item[href$="/contact"] { color: var(--cap-amber); font-weight: 700; }
+.site-topbar a.site-topbar-item[href$="/contact"]:hover { color: #fff; }
 
 /* ---- Buttons ---- */
 .theme-caparrella .btn { border-radius: .6rem; font-weight: 600; }
@@ -246,14 +289,15 @@
 .theme-caparrella .site-search-inline:focus-within .site-search-icon,
 .theme-caparrella .site-search-inline:has(.form-control:not(:placeholder-shown)) .site-search-icon { color: var(--cap-blue); background: transparent; pointer-events: none; }
 
-/* ---- Hero carousel (the old slider): blue-tinted photos, same height, wavy bottom edge ---- */
+/* ---- Hero carousel (the old slider): photos of the same height, wavy bottom edge; the layer over
+   the photos is the option imageOverlay (body class cap-overlay-none|soft|brand, D-65-01) ---- */
 .theme-caparrella section[data-section-type="pages.carousel"] { position: relative; padding-block: 0 !important; overflow: hidden; }
 .theme-caparrella section[data-section-type="pages.carousel"] > .kp-section-inner { padding-inline: 0; }
 .theme-caparrella .kp-carousel-slide:not(:has(.kp-hero-body)) {
     display: block;
     min-height: 0;
     aspect-ratio: 3 / 1;
-    background: linear-gradient(120deg, var(--cap-blue-deep) 0%, var(--cap-blue) 70%, var(--cap-blue-logo) 100%);
+    background: var(--cap-blue-deep);
 }
 .theme-caparrella .kp-carousel-slide:not(:has(.kp-hero-body)) .kp-hero-bg {
     position: absolute;
@@ -262,11 +306,40 @@
     height: 100%;
     object-fit: cover;
     object-position: center;
+}
+/* none and soft: a slide without text shows its photo as it is. */
+.theme-caparrella.cap-overlay-none .kp-carousel-slide:not(:has(.kp-hero-body)) .kp-hero-overlay,
+.theme-caparrella.cap-overlay-soft .kp-carousel-slide:not(:has(.kp-hero-body)) .kp-hero-overlay { display: none; }
+/* soft: a slide with text gets a gradient from the text's side instead of the section's flat
+   layer; under the text it is at least as dark (or light) as needed for WCAG AA with any photo
+   (white text on .7 of #080c14 over pure white: 7:1), and it fades out over the rest of the
+   photo. On phones the text takes the whole width, so the layer stays even. */
+.theme-caparrella.cap-overlay-soft .kp-carousel-slide:has(.kp-hero-body) { --cap-scrim: 8, 12, 20; }
+.theme-caparrella.cap-overlay-soft .kp-carousel-slide.kp-overlay-primary:has(.kp-hero-body) { --cap-scrim: 27, 31, 77; }
+.theme-caparrella.cap-overlay-soft .kp-carousel-slide.kp-overlay-light:has(.kp-hero-body) { --cap-scrim: 255, 255, 255; }
+.theme-caparrella.cap-overlay-soft .kp-carousel-slide:has(.kp-hero-body) .kp-hero-overlay {
+    opacity: 1;
+    background: rgba(var(--cap-scrim), .72);
+}
+.theme-caparrella.cap-overlay-soft .kp-carousel-slide.kp-overlay-light:has(.kp-hero-body) .kp-hero-overlay { background: rgba(var(--cap-scrim), .86); }
+@media (min-width: 992px) {
+    .theme-caparrella.cap-overlay-soft .kp-carousel-slide:has(.kp-hero-body) .kp-hero-overlay {
+        background: linear-gradient(90deg, rgba(var(--cap-scrim), .78) 0%, rgba(var(--cap-scrim), .7) 68%, rgba(var(--cap-scrim), .08) 100%);
+    }
+    .theme-caparrella.cap-overlay-soft .kp-carousel-slide.kp-overlay-light:has(.kp-hero-body) .kp-hero-overlay {
+        background: linear-gradient(90deg, rgba(var(--cap-scrim), .9) 0%, rgba(var(--cap-scrim), .86) 68%, rgba(var(--cap-scrim), .1) 100%);
+    }
+}
+/* brand: the earlier look, photos tinted with the school's blue (luminosity over a blue gradient). */
+.theme-caparrella.cap-overlay-brand .kp-carousel-slide:not(:has(.kp-hero-body)) {
+    background: linear-gradient(120deg, var(--cap-blue-deep) 0%, var(--cap-blue) 70%, var(--cap-blue-logo) 100%);
+}
+.theme-caparrella.cap-overlay-brand .kp-carousel-slide:not(:has(.kp-hero-body)) .kp-hero-bg {
     mix-blend-mode: luminosity;
     opacity: .55;
     filter: contrast(1.1);
 }
-.theme-caparrella .kp-carousel-slide:not(:has(.kp-hero-body)) .kp-hero-overlay {
+.theme-caparrella.cap-overlay-brand .kp-carousel-slide:not(:has(.kp-hero-body)) .kp-hero-overlay {
     display: block;
     z-index: 0;
     background: linear-gradient(0deg, rgba(27, 31, 77, .45) 0%, rgba(27, 31, 77, 0) 55%);
@@ -318,6 +391,11 @@
 }
 .theme-caparrella .kp-links-icons a.kp-link-item:hover { background: var(--bs-body-bg); transform: translateY(-3px); box-shadow: var(--cap-shadow); }
 .theme-caparrella .kp-links-icons a.kp-link-item:hover .kp-link-icon { background: var(--cap-blue); color: #fff; }
+/* The circles take the palette's accents in turn (blue, green, amber); filled on hover. */
+.theme-caparrella .kp-links-icons > :nth-child(3n+2) .kp-link-icon { color: var(--cap-green-text); background: var(--cap-green-soft); }
+.theme-caparrella .kp-links-icons > :nth-child(3n) .kp-link-icon { color: var(--cap-amber-text); background: var(--cap-amber-soft); }
+.theme-caparrella .kp-links-icons > :nth-child(3n+2) a.kp-link-item:hover .kp-link-icon { background: var(--cap-cta-bg); color: var(--cap-cta-text); }
+.theme-caparrella .kp-links-icons > :nth-child(3n) a.kp-link-item:hover .kp-link-icon { background: var(--cap-amber-text); color: var(--bs-body-bg); }
 
 /* ---- Cards: rounded, soft shadow, photos of the same size ---- */
 .theme-caparrella .kp-card {
@@ -339,21 +417,40 @@
     object-fit: cover;
     object-position: center;
 }
-/* Pictures of the content cards (studies, cycles…): a calm, uniform blue tone; colour on hover. */
-.theme-caparrella section[data-section-type="pages.cards"] .kp-card { background: var(--cap-blue); }
-.theme-caparrella section[data-section-type="pages.cards"] .kp-card .card-body { background: var(--bs-body-bg); }
-.theme-caparrella section[data-section-type="pages.cards"] .kp-card-image { mix-blend-mode: luminosity; opacity: .9; transition: opacity .25s ease; }
-.theme-caparrella section[data-section-type="pages.cards"] .kp-card:hover .kp-card-image,
-.theme-caparrella section[data-section-type="pages.cards"] .kp-card:focus-within .kp-card-image { mix-blend-mode: normal; opacity: 1; }
+/* Pictures of the content cards (studies, cycles…): their own colours, with a coloured line of the
+   palette above the text; with the option imageTint = brand (cap-tint-brand) a calm, uniform
+   blue tone, colour on hover. */
+.theme-caparrella section[data-section-type="pages.cards"] .kp-card .card-body { border-top: 4px solid var(--cap-blue); }
+.theme-caparrella section[data-section-type="pages.cards"] .col:nth-child(3n+2) .kp-card .card-body { border-top-color: var(--cap-green); }
+.theme-caparrella section[data-section-type="pages.cards"] .col:nth-child(3n) .kp-card .card-body { border-top-color: var(--cap-amber); }
+.theme-caparrella.cap-tint-brand section[data-section-type="pages.cards"] .kp-card { background: var(--cap-blue); }
+.theme-caparrella.cap-tint-brand section[data-section-type="pages.cards"] .kp-card .card-body { background: var(--bs-body-bg); }
+.theme-caparrella.cap-tint-brand section[data-section-type="pages.cards"] .kp-card-image { mix-blend-mode: luminosity; opacity: .9; transition: opacity .25s ease; }
+.theme-caparrella.cap-tint-brand section[data-section-type="pages.cards"] .kp-card:hover .kp-card-image,
+.theme-caparrella.cap-tint-brand section[data-section-type="pages.cards"] .kp-card:focus-within .kp-card-image { mix-blend-mode: normal; opacity: 1; }
+
+/* News: the date in the logo's green and the category as a small amber tag (cards, rows, lists). */
+.theme-caparrella .news-card .card-body > .small,
+.theme-caparrella .kp-news-rows .small,
+.theme-caparrella section[data-section-type="news.list"] .kp-card .card-body > .small,
+.theme-caparrella .news-article > header .small { color: var(--cap-amber-text) !important; font-weight: 600; }
+.theme-caparrella .news-card time,
+.theme-caparrella .kp-news-rows time,
+.theme-caparrella section[data-section-type="news.list"] time,
+.theme-caparrella .news-article > header time { color: var(--cap-green-text); }
+.theme-caparrella .nav-pills .nav-link { color: var(--cap-amber-text); background: var(--cap-amber-soft); border-radius: 999px; font-weight: 600; }
+.theme-caparrella .nav-pills .nav-link:hover { color: var(--cap-heading); }
+.theme-caparrella .nav-pills .nav-link.active { color: #fff; background: var(--cap-blue); }
 
 /* News: every cover the same size (cards and rows), the post's own cover not too tall. */
 .theme-caparrella .news-card { border: 0; border-radius: var(--cap-radius); overflow: hidden; box-shadow: var(--cap-shadow); }
 .theme-caparrella .kp-news-row-image { width: 10rem; aspect-ratio: 16 / 10; height: auto; object-fit: cover; }
 .theme-caparrella .news-cover { width: 100%; max-height: 28rem; object-fit: cover; border-radius: var(--cap-radius); }
 
-/* Logos row: calm, aligned, coloured on hover. */
-.theme-caparrella .kp-logo-image { max-height: 3.5rem; filter: grayscale(1); opacity: .75; transition: filter .2s ease, opacity .2s ease; }
-.theme-caparrella .kp-logo-link:hover .kp-logo-image { filter: none; opacity: 1; }
+/* Logos row: aligned, in their own colours; grey until hovered with imageTint = brand. */
+.theme-caparrella .kp-logo-image { max-height: 3.5rem; transition: filter .2s ease, opacity .2s ease; }
+.theme-caparrella.cap-tint-brand .kp-logo-image { filter: grayscale(1); opacity: .75; }
+.theme-caparrella.cap-tint-brand .kp-logo-link:hover .kp-logo-image { filter: none; opacity: 1; }
 
 /* Embeds and rich text. */
 .theme-caparrella .kp-embed { border-radius: var(--cap-radius); overflow: hidden; }

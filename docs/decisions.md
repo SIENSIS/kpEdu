@@ -357,6 +357,7 @@ questions") and from each session's report; they are answered with `deploy/decid
 | D-63-03 | 63 | Import screen at `import-csv`, its settings, invitations and the bulk actions' permissions | Accepted (proposal) |
 | D-64-01 | 64 | Permission matrix: one group at a time | Applied (decided) |
 | D-64-02 | 64 | Matrix details: `?group=`, tabs up to five groups, one group per POST, read-only comparison at `?compare=1` | Accepted (proposal) |
+| D-65-01 | 65 | Caparrella theme: image options `imageOverlay` / `imageTint` as body classes, and a palette from the logo | Accepted (proposal) |
 
 ## D-00-01 — Branch names and pushing to `main`
 
@@ -3786,4 +3787,38 @@ questions") and from each session's report; they are answered with `deploy/decid
     (`beforeunload`); no custom dialog.
 - **Alternatives:** `backend/users/permissions/<group>` (a new URL pattern); remove the all-groups
   view.
+- **Status:** Accepted (proposal)
+
+## D-65-01 — Caparrella theme: softer carousel overlay, image tint option and a palette from the logo
+
+- **Where:** session 65 (owner's review of 2026-12-01); `themes/caparrella/Theme.php`,
+  `Views/layouts/public.php`, `Assets/css/theme.css`, `Language/*/ThemeCaparrella.php`.
+- **Problem:** the carousel's photos were all turned the same blue (`mix-blend-mode: luminosity`
+  over a blue gradient), the cards' photos and the logos were grey, and the theme was blue on
+  blue. The session file asks for an option (`none`/`soft`/`brand`), photos in their own colours
+  by default and a few accents from the logo, with AA contrast, changing only this theme.
+- **Proposal (applied):**
+  - Two `select` options of the theme (Settings › Theme): `imageOverlay` (`none`, `soft` default,
+    `brand`) and `imageTint` (`none` default, `brand`). The values become classes of the public
+    layout's `<body>` (`cap-overlay-<value> cap-tint-<value>`, through
+    `Themes\Caparrella\Theme::imageClasses()`, which only lets the allowed values through), not of
+    the carousel section: the section view belongs to Pages and a theme override of it for one
+    class would copy the whole view. No inline style.
+  - `none`: a slide without text shows its photo as it is; a slide with text keeps the overlay
+    chosen for its section (dark, primary, light) so its text stays readable. `soft`: no layer on
+    slides without text; on slides with text the section's flat layer becomes a gradient from the
+    text side (at least .7 under the text, AA with any photo; even on phones, where the text takes
+    the whole width). `brand`: the earlier tinted look. `imageTint = brand` gives the cards'
+    photos the blue tone (colour on hover) and greys the logos; `none` keeps both in colour.
+  - Palette (CSS variables): the logo's violet blue `#6d79ce` (decoration) and its deepened
+    `#4553a8` (text, primary); the logo's green `#22c97c` (decoration) and `#157a4c` for text and
+    the "Contact us" button; a warm amber `#f2a33a` / `#8a4f00` (text) from the drawings of the old
+    site's banners (`docs/design/reference-home-current-site.webp`: books, lamp, bus), used
+    sparingly; very light tints of the three for alternate sections and icon circles; lighter
+    variants in dark mode. Used for section title marks and quick-link circles (in turn), the
+    contact button and the top bar's contact link, the news dates (green) and categories (amber),
+    the category pills, and a coloured line on content cards.
+  - The theme's version goes to 1.1.0.
+- **Alternatives:** a per-section class (overriding `Pages/sections/carousel.php` in the theme);
+  one option for both carousel and cards; no warm colour (the logo has none).
 - **Status:** Accepted (proposal)

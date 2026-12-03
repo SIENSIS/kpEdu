@@ -2,7 +2,8 @@
 /**
  * Public layout of the Caparrella theme: the parent's public layout (default theme) with the
  * theme's header (partial `site_header`: the top bar and the menu bar, also used by the parent's
- * `auth` layout, session 58). Everything else is the parent's: zones, sidebar region, full-width
+ * `auth` layout, session 58) and the classes of the image options on <body> (`cap-overlay-*`,
+ * `cap-tint-*`, D-65-01). Everything else is the parent's: zones, sidebar region, full-width
  * mode (`$fullWidth`), footer, floating elements, cookie notice and scripts.
  *
  * @var string|null $title
@@ -10,6 +11,7 @@
  */
 $font       = preg_replace('/[^a-z0-9-]/', '', (string) theme_option('font'));
 $fullWidth  = ! empty($fullWidth);
+$images     = \Themes\Caparrella\Theme::imageClasses(theme_option('imageOverlay'), theme_option('imageTint'));
 $hasSidebar = ! $fullWidth && theme()->regions()->has('sidebar') && theme()->hasRegion('public', 'sidebar');
 ?>
 <!doctype html>
@@ -17,7 +19,7 @@ $hasSidebar = ! $fullWidth && theme()->regions()->has('sidebar') && theme()->has
 <head>
 <?= $this->include(theme_resolve('partials/head')) ?>
 </head>
-<body class="layout-public theme-caparrella theme-font-<?= esc($font) ?> d-flex flex-column min-vh-100">
+<body class="layout-public theme-caparrella <?= esc($images, 'attr') ?> theme-font-<?= esc($font) ?> d-flex flex-column min-vh-100">
 <a class="visually-hidden-focusable skip-link" href="#main"><?= esc(lang('Core.ui.skipToContent')) ?></a>
 <?= theme_partial('site_header') ?>
 <main id="main" class="site-main flex-grow-1<?= $fullWidth ? ' site-main-full' : ' py-4' ?>" tabindex="-1">
