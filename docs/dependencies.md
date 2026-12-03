@@ -76,8 +76,10 @@ then run the tests, PHPStan and php-cs-fixer ([`development.md`](development.md)
   pull request (`dev-tools`);
 - `github-actions` (the CI workflow's actions).
 
-A Dependabot pull request runs the whole CI (audit, style, PHPStan, tests on PHP 8.2–8.4 and
-MariaDB). Review the changelog of the package, especially for kpcrudy, kpapy, Shield and the
+A Dependabot pull request runs the checks (audit, style, PHPStan, tests on PHP 8.3) and the
+secret scan; MariaDB and the end-to-end suite run after merging or from the "Run workflow"
+button (D-59-01): run them by hand before merging an update of the framework, Shield, kpcrudy or
+kpapy. Review the changelog of the package, especially for kpcrudy, kpapy, Shield and the
 framework, before merging. Dependabot does not watch the vendored front-end libraries: check them
 by hand when updating the skeleton.
 

@@ -24,7 +24,10 @@ your activity and personal API tokens. Developers and administrators: see the ot
     sessions, My API tokens, Calendar subscription and **Log out**;
   - the **bell** at the top: your latest notifications.
 - **Language.** The back office is shown in the language of your profile (Catalan, Spanish or
-  English). The labels quoted in this guide are the English ones.
+  English). The labels quoted in this guide are the English ones. On the sign-in screen you can
+  choose the language with the switch in the header; when your profile has none chosen, the back
+  office keeps the one you chose there. Without a choice the site's default language is used (not
+  the browser's).
 
 ## Signing in
 
@@ -36,6 +39,11 @@ menu bar reads **Administration** (or **My account** when you have no back-offic
 
 - The eye button next to every password field shows what you typed (**Show the password**) and
   hides it again; the password is always hidden again when the form is sent.
+- Where you choose a **new** password (your profile's password change, the reset form, a new user
+  or the installer) a bar under the field shows how strong it is while you type (**Strength: very
+  weak** … **very strong**), with one tip ("Avoid common passwords…", "Add more words or
+  characters.") and the minimum length, ticked once reached. It is only a guide: the server's rules
+  decide (a long phrase of several words is both strong and easy to remember).
 
 - **Remember me on this device** (when offered) keeps you signed in on that browser for a
   limited number of days (14 by default). Do not use it on shared computers.
@@ -64,6 +72,14 @@ Press **Forgot your password?** on the login page (`/reset-password`), type your
 and press **Send the link**. The email contains a single-use link to choose a **New password**
 (type it twice and press **Save the password**). For privacy, the page always says that an email
 was sent "if an account exists for this address": check your spam folder too.
+
+### Your first password (invitation)
+
+When an administrator creates your account without a password, you receive an email "Your account
+on …" with the link **Choose my password**. It opens a form with your email address: type a new
+password twice (the bar under the field shows how strong it is) and press **Save the password**,
+then log in. The link works once and expires after a few days (7 by default); if it has expired,
+ask an administrator to send a new one.
 
 ### Session lock and expiry
 
@@ -579,6 +595,33 @@ Sidebar › **To-do tasks** (`/backend/tutorial`), when the module is enabled.
 - **Projects** and **Requests** (requests sent from the public form; **Accept** creates a to-do
   task, **Reject** closes the request), with the permissions.
 - The dashboard widget **My pending to-do tasks** lists yours.
+
+## Users (administrators)
+
+Settings › Users lists the accounts. Besides adding them one by one:
+
+- **Import users** (button above the list; you must confirm your password): download the **template**,
+  fill it in with a spreadsheet and save it as CSV (UTF-8). Only `email` is required; `groups`
+  takes group names separated by `|`; with a `password` the user can log in at once (and must
+  change it at the first login unless `must_change` is `0`); without one the user receives an
+  invitation link by email. **Check the file** shows every row as *Create*, *Skip* (the account
+  exists) or *Error* with the reason; nothing is saved until you press **Create N account(s)**.
+  You can only give groups you could give by hand.
+- **Actions on the selection:** tick users in the list and choose **Ban**, **Unban**,
+  **Deactivate**, **Activate**, **Force a password change**, **Sign out everywhere**, **Resend
+  invitation** or **Change groups…** (add to or remove from a group, after confirming your
+  password). Each account is checked as if you did it one by one: your own account, accounts
+  stronger than yours and the last active superadmin are left out, and the message says how many
+  were done and which were refused, and why.
+
+### Permissions of a group
+
+Settings › Users and access › **Permissions** shows one group at a time: choose it in the tabs at
+the top (or in the list when there are many groups). Tick what the group may do, resource by
+resource (**All**, or single operations; **Read** and **None** are shortcuts), and press **Save the
+permissions of …**. Type in **Search** to find a module, resource or permission, and turn on
+**Show only granted** to see what the group already has. If you change group with unsaved changes,
+the browser asks first. **Compare all groups** shows every group side by side, read-only.
 
 ## System information (administrators)
 

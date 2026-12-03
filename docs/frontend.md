@@ -173,6 +173,45 @@ module writes a plain password input and does nothing else.
   `core/install/progress.js` (`data-component="core/install/progress"`, on the form and on the
   progress page).
 
+### Password strength
+
+Every `<input type="password" autocomplete="new-password">` on a page that loads the Core's
+JavaScript gets a strength meter under it while the user types (`core/forms/password-strength.js`,
+started by `core/app.js` after the show/hide button, and for fields added later; D-62-01): the
+profile password change and the forced change, the password reset, the new user form of the Users
+module (kpcrudy), the install wizard and the backup password. A module writes a plain
+new-password input and gets it.
+
+- **Which fields:** `autocomplete="new-password"` only (never a login's `current-password`). The
+  confirmation of a password (a second new-password field of the same form, after one that already
+  has a meter) is skipped by itself. **Opt out** with `data-no-strength`.
+- **Markup:** after the field (after its show/hide group and its validation messages) a
+  `.password-strength` block (`data-score` 0–4, empty while the field is empty; `data-hint`;
+  `data-strength-field` = the field's id): a bar of 4 steps (`aria-hidden`; red, yellow, green
+  through Bootstrap's colour variables, so light and dark mode follow the theme), the label
+  "Strength: very weak … very strong" and at most one hint in an `aria-live="polite"` region
+  (updated after a short pause in the typing), and, when the input has `data-strength-min="<n>"`,
+  the requirement "At least n characters" ticked once met (added to the input's
+  `aria-describedby`). Texts: `Core.js.strength.*` (ca/es/en). Styles:
+  `core::css/password-strength.css`, loaded by the component (no inline styles).
+- **The view gives:** `data-strength-min` = the server's minimum
+  (`config('Auth')->minimumPasswordLength`, or the module's own rule) and `data-strength-user` on
+  the elements that hold the user's own data (email, user name, name): a form field gives its
+  current value, any element the words of the attribute. They are looked up in the field's form
+  (or the page).
+- **The estimate** (`core/forms/password-estimate.js`, pure, no dependency): bits of a guessing
+  attack from the length and the character classes, where runs (`aaaa`, `1234`, `dcba`, `qwerty`)
+  and each occurrence of the user's own data count as one character; a password in the bundled
+  list of common passwords (also with digits and symbols at its ends removed or `p4ssw0rd`
+  substitutions undone) scores 0 and one that is mostly a common word at most 1; below the minimum
+  length at most 1. Scores: < 30 bits → 0, < 45 → 1, < 60 → 2, < 80 → 3, else 4.
+- **Common passwords:** `core::data/common-passwords.json` (3,000 lower-case words, ≈ 26 kB,
+  loaded once on the first focus), generated from Shield's dictionary by
+  `php tools/common-passwords.php` (the words with the most variants in it), so every entry is
+  also refused by the server; `PasswordStrengthListTest` checks it is up to date.
+- **Never blocks:** the meter is feedback only; the server's validation (minimum length, Shield's
+  validators) is the only rule and is unchanged. Without JavaScript nothing changes.
+
 ### Icon fields
 
 An input holding a Bootstrap Icons class gets the Core's icon picker with the attribute
@@ -272,7 +311,9 @@ See `docs/themes.md` ("Light and dark mode", "Responsive layout").
 Keyboard access to scrolled regions: `core/app.js` gives `tabindex="0"` to every
 `.table-responsive` (or `[data-scroll-region]`) whose content is wider than its box and holds no
 focusable element (`core/ui/scroll-regions.js`, updated on resize), so it can be focused and
-scrolled with the arrow keys (WCAG 2.1.1). The end-to-end tests check every main screen with axe
+scrolled with the arrow keys (WCAG 2.1.1). The "⋯" row menus of kpcrudy lists open over the page,
+not inside that region (`core/ui/row-menus.js`, D-60-01; [`cruds.md`](cruds.md), "Look and
+behaviour"). The end-to-end tests check every main screen with axe
 in both modes ([`development.md`](development.md), "End-to-end and accessibility tests").
 
 ## Minimal PWA

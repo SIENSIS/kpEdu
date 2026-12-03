@@ -55,16 +55,19 @@ $t = static fn (string $key): string => esc(lang('Files.manager.' . $key));
             </div>
         </nav>
         <section class="fm-main card shadow-sm" aria-live="polite" data-fm-main>
-            <div class="card-header d-flex flex-wrap align-items-center gap-2">
-                <nav aria-label="<?= $t('location') ?>" class="flex-grow-1"><ol class="breadcrumb mb-0" data-fm-crumbs></ol></nav>
-                <span class="small text-body-secondary" data-fm-quota></span>
-                <div class="d-flex flex-wrap gap-2" data-fm-actions>
+            <?php // The folder toolbar keeps one layout whether the details panel is open or not (D-60-03): the location and the used space, then the folder's actions on their own row. ?>
+            <div class="card-header fm-folder-bar">
+                <div class="fm-folder-head">
+                    <nav aria-label="<?= $t('location') ?>" class="fm-folder-location"><ol class="breadcrumb mb-0" data-fm-crumbs></ol></nav>
+                    <span class="small text-body-secondary fm-folder-quota" data-fm-quota></span>
+                </div>
+                <div class="fm-folder-actions" role="toolbar" aria-label="<?= $t('folderActions') ?>" data-fm-actions>
                     <button type="button" class="btn btn-sm btn-primary d-none" data-fm-upload><i class="bi bi-upload me-1" aria-hidden="true"></i><?= $t('upload') ?></button>
                     <input type="file" class="d-none" multiple data-fm-input aria-hidden="true" tabindex="-1">
-                    <button type="button" class="btn btn-sm btn-outline-secondary d-none" data-fm-new-folder><i class="bi bi-folder-plus me-1" aria-hidden="true"></i><?= $t('newFolder') ?></button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary d-none" data-fm-rename-folder><i class="bi bi-pencil me-1" aria-hidden="true"></i><?= $t('renameFolder') ?></button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary d-none" data-fm-acl><i class="bi bi-shield-lock me-1" aria-hidden="true"></i><?= $t('permissions') ?></button>
-                    <button type="button" class="btn btn-sm btn-outline-danger d-none" data-fm-delete-folder><i class="bi bi-folder-x me-1" aria-hidden="true"></i><?= $t('deleteFolder') ?></button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary d-none" data-fm-new-folder title="<?= $t('newFolder') ?>"><i class="bi bi-folder-plus" aria-hidden="true"></i><span class="fm-btn-label"><?= $t('newFolder') ?></span></button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary d-none" data-fm-rename-folder title="<?= $t('renameFolder') ?>"><i class="bi bi-pencil" aria-hidden="true"></i><span class="fm-btn-label"><?= $t('renameFolder') ?></span></button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary d-none" data-fm-acl title="<?= $t('permissions') ?>"><i class="bi bi-shield-lock" aria-hidden="true"></i><span class="fm-btn-label"><?= $t('permissions') ?></span></button>
+                    <button type="button" class="btn btn-sm btn-outline-danger d-none" data-fm-delete-folder title="<?= $t('deleteFolder') ?>"><i class="bi bi-folder-x" aria-hidden="true"></i><span class="fm-btn-label"><?= $t('deleteFolder') ?></span></button>
                 </div>
             </div>
             <div class="card-body fm-drop" data-fm-drop>

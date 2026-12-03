@@ -31,7 +31,8 @@ final class Module extends ModuleManifest
         'users' => [
             'label'  => 'Users.res.users',
             'type'   => 'crud',
-            'except' => ['delete', 'export', 'import', 'trash', 'restore', 'purge'],
+            // `import`: Users › Import (CSV, D-63-01), its own screen, not kpcrudy's import.
+            'except' => ['delete', 'export', 'trash', 'restore', 'purge'],
             'extra'  => [
                 'ban'         => 'Users.perm.ban',
                 'forcereset'  => 'Users.perm.forcereset',
@@ -66,7 +67,7 @@ final class Module extends ModuleManifest
      */
     public array $defaultGrants = [
         'admin' => [
-            'users-users.list', 'users-users.show', 'users-users.add', 'users-users.edit',
+            'users-users.list', 'users-users.show', 'users-users.add', 'users-users.edit', 'users-users.import',
             'users-users.ban', 'users-users.forcereset', 'users-users.reset2fa', 'users-users.logout',
             'users-users.access', 'users-users.birthdate', 'users-groups.*', 'users-matrix.*',
             'users-birthdays.view',
@@ -100,6 +101,23 @@ final class Module extends ModuleManifest
             'label'   => 'Users.settings.impersonationMinutes',
             'help'    => 'Users.settings.impersonationMinutesHelp',
             'group'   => 'security.impersonation',
+        ],
+        // CSV import (D-63-01): largest file in KB and most rows per file.
+        'importMaxSize' => [
+            'type'    => 'int',
+            'default' => 2048,
+            'rules'   => 'required|integer|greater_than_equal_to[1]|less_than_equal_to[10240]',
+            'label'   => 'Users.settings.importMaxSize',
+            'help'    => 'Users.settings.importMaxSizeHelp',
+            'group'   => 'import',
+        ],
+        'importMaxRows' => [
+            'type'    => 'int',
+            'default' => 2000,
+            'rules'   => 'required|integer|greater_than_equal_to[1]|less_than_equal_to[10000]',
+            'label'   => 'Users.settings.importMaxRows',
+            'help'    => 'Users.settings.importMaxRowsHelp',
+            'group'   => 'import',
         ],
         // The "Birthdays" calendar (calendar API, pull: Calendar/BirthdaysProvider.php).
         'birthdaysCalendar' => [

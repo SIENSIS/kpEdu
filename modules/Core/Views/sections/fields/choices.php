@@ -1,7 +1,9 @@
 <?php
 /**
  * Several choices (checkboxes) of a `ChoicesField`. An empty hidden input sends the field when no
- * box is ticked.
+ * box is ticked; it comes last, because Bootstrap floats the `legend` and only clears the element
+ * right after it (`legend + *`): a hidden input there left the options squeezed beside the legend
+ * (D-60-02).
  *
  * @var \Modules\Core\Sections\Fields\ChoicesField $field
  * @var string                                     $name
@@ -16,7 +18,6 @@ $invalid = $view->errorFor($path) !== null;
 ?>
 <fieldset class="kp-choices"<?= $field->getHelp() !== '' ? ' aria-describedby="' . esc($id . '-help', 'attr') . '"' : '' ?>>
     <legend class="form-label fs-6 mb-1"><?= esc($field->getLabel()) ?><?= $field->isRequired() ? ' <span class="text-danger" aria-hidden="true">*</span>' : '' ?></legend>
-    <input type="hidden" name="<?= esc($name, 'attr') ?>" value="">
     <?php if ($options === []): ?>
         <p class="small text-body-secondary mb-0"><?= esc(lang('Sections.form.noChoices')) ?></p>
     <?php else: ?>
@@ -29,4 +30,5 @@ $invalid = $view->errorFor($path) !== null;
             <?php endforeach ?>
         </div>
     <?php endif ?>
+    <input type="hidden" name="<?= esc($name, 'attr') ?>" value="">
 </fieldset>

@@ -10,7 +10,7 @@ use CodeIgniter\Shield\Entities\UserIdentity;
 use CodeIgniter\Shield\Models\UserIdentityModel;
 
 /**
- * Single-use tokens sent by email (magic-link login and password reset), stored as Shield
+ * Single-use tokens sent by email (magic-link login, password reset, invitation), stored as Shield
  * identities whose secret is the SHA-256 hash of the token: the token itself is only in the
  * email. Issuing a new token replaces the previous one of the same type.
  */
@@ -20,6 +20,9 @@ final class LinkTokens
 
     public const RESET_PASSWORD = 'reset-password';
 
+    /** The first password of an account created without one (Users' CSV import, D-63-01). */
+    public const INVITATION = 'invitation';
+
     private readonly AuthPolicy $policy;
 
     public function __construct(?AuthPolicy $policy = null)
@@ -27,7 +30,10 @@ final class LinkTokens
         $this->policy = $policy ?? new AuthPolicy();
     }
 
-    public function issue(User $user, string $type): string
+    /**
+     * @param int|null $lifetime Seconds the link is valid (default: the magic-link lifetime)
+     */
+    public function issue(User $user, string $type, ?int $lifetime = null): string
     {
         $identities = model(UserIdentityModel::class);
         $identities->deleteIdentitiesByType($user, $type);
@@ -38,7 +44,7 @@ final class LinkTokens
             'user_id' => $user->id,
             'type'    => $type,
             'secret'  => self::hash($token),
-            'expires' => Time::now()->addSeconds($this->policy->linkLifetime())->format('Y-m-d H:i:s'),
+            'expires' => Time::now()->addSeconds($lifetime ?? $this->policy->linkLifetime())->format('Y-m-d H:i:s'),
         ]);
 
         return $token;

@@ -288,6 +288,13 @@ type, date and tag, sort, upload by button or drag and drop with a `<progress>` 
 inline styles), details panel (preview, metadata, download, copy URL, move, trash), trash view,
 folder actions and the permissions editor.
 
+The folder toolbar at the top of the listing keeps one layout whether the details panel is open or
+not (D-60-03): the location (breadcrumbs) with the used space on its right, then the folder's
+actions (**Upload**, **New folder**, **Rename**, **Permissions**, **Delete folder**) on their own
+row. When the listing is narrow (the details panel open, a tablet) the secondary actions show only
+their icon, with the label kept for screen readers and as a tooltip (a CSS container query on the
+listing, no JavaScript). The file's own actions are only in the details panel.
+
 ## Tables
 
 - `folders` (disk, path, owner_id, quota, own_permissions, created_by, timestamps);

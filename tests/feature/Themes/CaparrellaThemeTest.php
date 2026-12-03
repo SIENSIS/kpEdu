@@ -102,4 +102,33 @@ final class CaparrellaThemeTest extends AuthTestCase
         $this->assertDoesNotMatchRegularExpression('/\son[a-z]+="/', $html);
         $this->assertDoesNotMatchRegularExpression('/\sstyle="/', $html);
     }
+    public function testTheImageOptionsAreClassesOfTheBodyAndPhotosKeepTheirColoursByDefault(): void
+    {
+        // Defaults (D-65-01): a soft layer on the carousel, no tint on the cards.
+        $html = (string) $this->send('GET', 'news')->response()->getBody();
+        $this->assertMatchesRegularExpression('~<body class="[^"]*\btheme-caparrella cap-overlay-soft cap-tint-none\b~', $html);
+
+        foreach ([['none', 'brand'], ['brand', 'none'], ['soft', 'brand']] as [$overlay, $tint]) {
+            setting()->set('Theme.imageOverlay', $overlay, 'theme:caparrella');
+            setting()->set('Theme.imageTint', $tint, 'theme:caparrella');
+            Services::resetSingle('theme');
+            $html = (string) $this->send('GET', 'news')->response()->getBody();
+            $this->assertStringContainsString('cap-overlay-' . $overlay . ' cap-tint-' . $tint, $html);
+            $this->assertDoesNotMatchRegularExpression('/\sstyle="/', $html);
+        }
+        setting()->forget('Theme.imageOverlay', 'theme:caparrella');
+        setting()->forget('Theme.imageTint', 'theme:caparrella');
+
+        // Only the allowed values reach the class attribute.
+        $this->assertSame('cap-overlay-soft cap-tint-none', \Themes\Caparrella\Theme::imageClasses('x" onload="y', null));
+        $this->assertSame('cap-overlay-none cap-tint-brand', \Themes\Caparrella\Theme::imageClasses('none', 'brand'));
+
+        // The stylesheet: no luminosity blend unless an option asks for the brand look.
+        $css = (string) file_get_contents(ROOTPATH . 'themes/caparrella/Assets/css/theme.css');
+        foreach (preg_split('/\}/', $css) ?: [] as $rule) {
+            if (str_contains($rule, 'mix-blend-mode: luminosity') || str_contains($rule, 'grayscale(1)')) {
+                $this->assertMatchesRegularExpression('/\.cap-(overlay|tint)-brand\b/', $rule);
+            }
+        }
+    }
 }

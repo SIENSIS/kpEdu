@@ -59,6 +59,7 @@ return [
         'viewGrid'     => 'Grid',
         'trash'        => 'Trash',
         'location'     => 'Current folder',
+        'folderActions' => 'Folder actions',
         'upload'       => 'Upload',
         'newFolder'    => 'New folder',
         'renameFolder' => 'Rename',

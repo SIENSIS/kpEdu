@@ -21,6 +21,8 @@ final class TranslatedSettingsTest extends SettingsTestCase
         'Users-birthdayGreetingSharedOnly'  => '1',
         'Users-birthdayGreetingTime'        => '08:00',
         'Users-impersonationMinutes'        => '30',
+        'Users-importMaxSize'               => '2048',
+        'Users-importMaxRows'               => '2000',
     ];
 
     protected function tearDown(): void

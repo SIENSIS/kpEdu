@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Core\I18n;
 
+use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\SiteURI;
 use Config\LocaleUrls as LocaleUrlsConfig;
 use Modules\Core\Routing\BackendPath;
@@ -190,6 +191,43 @@ final class LocaleUrls
         }
 
         return $links;
+    }
+
+    /**
+     * The links of the language switch (locale => absolute URL): on a public page, the page in
+     * every available language (`links()`); on the other pages a guest sees — the sign-in screens
+     * (D-61-01) — the current URL with `?lang=<code>`, which the `locale` filter stores as the
+     * visitor's choice. Empty in the back office and for signed-in users (their profile's language
+     * applies there) and with a single available language.
+     *
+     * @return array<string, string>
+     */
+    public function switchLinks(): array
+    {
+        if ($this->locale !== null) {
+            return $this->links();
+        }
+
+        $request = service('request');
+        if (! $request instanceof IncomingRequest || (function_exists('auth') && auth()->loggedIn())) {
+            return [];
+        }
+
+        $uri  = $request->getUri();
+        $path = $uri instanceof SiteURI ? $uri->getRoutePath() : ltrim($uri->getPath(), '/');
+        $first = explode('/', trim($path, '/'))[0];
+        if ($first === BackendPath::current()) {
+            return [];
+        }
+
+        $current = (string) $uri;
+        $links   = [];
+
+        foreach (Locales::available() as $locale) {
+            $links[$locale] = LocaleChoice::url($current, $locale);
+        }
+
+        return count($links) > 1 ? $links : [];
     }
 
     /**

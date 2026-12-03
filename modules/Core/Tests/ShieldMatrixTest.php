@@ -41,7 +41,7 @@ final class ShieldMatrixTest extends RbacTestCase
         $this->assertSame(['activity-log.*', 'activity-mine.*', 'api.*', 'assistant-faqs.*', 'auth-profile.*', 'auth-sessions.*', 'backup.create', 'backup.list', 'backup.show', 'contact-messages.*', 'contact-recipients.*', 'core-notifications.*', 'dashboard.*', 'events-api.*', 'events-calendar.*', 'events-categories.*', 'events-events.*', 'files.*', 'menus-backend.*', 'menus-public.*', 'modules.list', 'modules.sync', 'modules.toggle', 'news-api.*', 'news-categories.*', 'news-mine.*', 'news-posts.*', 'news-read.*', 'pages-blocks.*', 'pages.*', 'schedule.*', 'security.check', 'settings.*', 'system.files', 'system.info',
             'tutorial-board.*', 'tutorial-projects.*', 'tutorial-requests.*', 'tutorial-tasks.*',
             'updates.check', 'updates.view', 'users-birthdays.view', 'users-groups.*', 'users-matrix.*', 'users-users.access', 'users-users.add', 'users-users.ban', 'users-users.birthdate', 'users-users.edit', 'users-users.forcereset',
-            'users-users.list', 'users-users.logout', 'users-users.reset2fa', 'users-users.show'], $matrix['admin']);
+            'users-users.import', 'users-users.list', 'users-users.logout', 'users-users.reset2fa', 'users-users.show'], $matrix['admin']);
     }
 
     public function testAGrantChangeRewritesTheMatrix(): void

@@ -1,15 +1,16 @@
 <?php
 /**
- * Language switch of the public site (docs/i18n.md, "Language in the URL", D-37-02): links to the
- * current page in every available language (`/es/…`; Pages give each language's own slugs). Hidden
- * on non-public paths, when the site offers a single language, when the language is not part of
- * public URLs (`Config\LocaleUrls::$enabled`) or when the theme option `languageSwitch` is off.
+ * Language switch of the public header (docs/i18n.md, "Language in the URL", D-37-02): links to the
+ * current page in every available language (`/es/…`; Pages give each language's own slugs). On the
+ * sign-in screens a guest sees (no language in their URL) the links add `?lang=<code>`, stored as
+ * the visitor's choice (D-61-01). Hidden in the back office, for signed-in users on non-public
+ * pages, when the site offers a single language or when the theme option `languageSwitch` is off.
  *
  * @var string|null $switchClass
  */
 use Modules\Core\I18n\Locales;
 
-$links = service('localeurls')->links();
+$links = service('localeurls')->switchLinks();
 
 if (count($links) < 2 || ! theme_option('languageSwitch')) {
     return;

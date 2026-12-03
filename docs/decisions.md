@@ -345,6 +345,20 @@ questions") and from each session's report; they are answered with `deploy/decid
 | D-57-03 | 57 | Collapsible folder tree in the file manager: initial state, remembered state, filter, keyboard | Accepted (proposal) |
 | D-58-01 | 58 | The impersonated user's forced steps (password change, 2FA set-up) do not apply while impersonating | Accepted (proposal) |
 | D-58-02 | 58 | One public header partial (`site_header`) for the public and auth layouts; Caparrella's account link and switches in the menu bar | Accepted (proposal) |
+| D-59-01 | 59 | CI on PHP 8.3 only; MariaDB and e2e only on `main` and by hand | Applied |
+| D-60-01 | 60 | kpcrudy row menus placed over the page by a Core script (`position: fixed`) | Accepted (proposal) |
+| D-60-02 | 60 | Choices field: the options right after the legend, the hidden input last | Accepted (proposal) |
+| D-60-03 | 60 | Files: a two-row folder toolbar; icon-only secondary actions in a narrow listing | Accepted (proposal) |
+| D-61-01 | 61 | Language of pages without it in their URL: the profile, the visitor's choice (`?lang=`), the default; never `Accept-Language` | Accepted (proposal) |
+| D-62-01 | 62 | Password strength meter: own lightweight estimator, no library | Applied (decided) |
+| D-62-02 | 62 | Strength meter details: list from Shield's dictionary, confirmations skipped, score capped below the minimum | Accepted (proposal) |
+| D-63-01 | 63 | CSV import of users: a password in the file or an invitation link by email | Applied (decided) |
+| D-63-02 | 63 | Masked user ids in every Users URL, the access screen included | Applied (owner's request) |
+| D-63-03 | 63 | Import screen at `import-csv`, its settings, invitations and the bulk actions' permissions | Accepted (proposal) |
+| D-64-01 | 64 | Permission matrix: one group at a time | Applied (decided) |
+| D-64-02 | 64 | Matrix details: `?group=`, tabs up to five groups, one group per POST, read-only comparison at `?compare=1` | Accepted (proposal) |
+| D-65-01 | 65 | Caparrella theme: image options `imageOverlay` / `imageTint` as body classes, and a palette from the logo | Accepted (proposal) |
+| D-65-02 | 65 | An optional colour setting (default empty) is a text field, not a colour picker | Accepted (proposal) |
 
 ## D-00-01 — Branch names and pushing to `main`
 
@@ -3537,3 +3551,291 @@ questions") and from each session's report; they are answered with `deploy/decid
 - **Alternatives:** raise the top bar's z-index above the sticky header (keeps the tools apart from the menu); a separate auth header (two places to keep in sync).
 - **Status:** Accepted (proposal)
 - **Applied in:** `themes/default/Views/partials/site_header.php`, `layouts/public.php`, `layouts/auth.php`, `Assets/css/theme.css`; `themes/caparrella/Views/partials/site_header.php`, `partials/topbar.php`, `layouts/public.php`, `Assets/css/theme.css`; `docs/themes.md`.
+
+## D-59-01 — CI on PHP 8.3 only; MariaDB and e2e only on `main` and by hand
+
+- **Where:** owner's review of 2026-12-01; `.github/workflows/ci.yml`; `docs/development.md`.
+- **Problem:** every job runs on PHP 8.2, 8.3 and 8.4 and twice per pull request (push and
+  pull_request), which slows development; the software runs on PHP 8.3.x.
+- **Proposal:** one `checks` job on 8.3 per pull request (plus gitleaks); `push` only on `main`;
+  MariaDB and Playwright only on `main` and with `workflow_dispatch`.
+- **Alternatives:** A) only 8.3, everything on every pull request; B) everything manual.
+- **Decision (2026-12-01):** the owner chose the proposal ("8.3 + MariaDB/e2e només a main").
+- **Status:** Applied (session 59). `composer.json` keeps `config.platform.php = 8.2.0` and
+  PHPStan keeps `phpVersion: 80200` (the skeleton still installs on PHP 8.2+; analysing for 8.2 is
+  stricter, not weaker).
+- **Applied in:** `.github/workflows/ci.yml`, `docs/development.md`, `docs/dependencies.md`,
+  `CHANGELOG.md`.
+
+
+## D-60-01 — kpcrudy row menus placed over the page by a Core script
+
+- **Where:** owner's review of 2026-12-01 (Pages › Reusable blocks with one block: the "···" menu
+  opened inside the table, which got a scroll bar); `vendor/siensis/kpcrudy` (`rowActionsMenu()`,
+  `partials/actions_menu.php`, `.kp-menu-list { position: absolute }`); `docs/cruds.md`.
+- **Problem:** the list's `.table-responsive` box (overflow: auto) clips an absolutely positioned
+  menu; with few rows the menu is cut off and the items cannot be clicked.
+- **Proposal (applied):** `core/ui/row-menus.js` (started by `core/app.js`): while a
+  `details.kp-menu` is open its list is placed with `position: fixed` next to the button (below,
+  or above when it does not fit; inside the window; a scroll inside the list when taller than the
+  room), follows scrolling and resizing, closes the other open menus, and Escape closes it with
+  the focus back on the button; on closing the library's positioning is restored. Styles through
+  the CSSOM (no `style` attribute). Requested to kpcrudy in `docs/library-requests.md`.
+- **Alternatives:** `overflow: visible` on `.table-responsive` (loses the horizontal scroll of wide
+  tables on phones); a copy of kpcrudy's list template (forbidden); always buttons instead of the
+  menu (`rowActionsMenu(false)`: too wide with many operations).
+- **Status:** Accepted (proposal)
+- **Applied in:** `modules/Core/Assets/js/ui/row-menus.js`, `modules/Core/Assets/js/app.js`,
+  `tests/e2e/backoffice-layout.spec.mjs`, `docs/cruds.md`, `docs/frontend.md`,
+  `docs/library-requests.md`.
+
+## D-60-02 — Choices field: the options right after the legend
+
+- **Where:** owner's review of 2026-12-01 (the "Topics offered" checkboxes of the contact form
+  section were outside the card, on the right edge); `modules/Core/Views/sections/fields/choices.php`.
+- **Problem:** Bootstrap 5 floats a `legend` (`float: left; width: 100%`) and clears only the
+  element right after it (`legend + *`). The empty hidden input came right after the legend, so
+  the options' flex container (its own formatting context) was placed beside the floated legend,
+  squeezed to the right edge.
+- **Proposal (applied):** the options follow the legend and the hidden input comes last (it still
+  sends an empty value when no box is ticked). The other fieldsets of the project were checked
+  (none puts a hidden input or nothing after its legend). The owner will ask later for a generic
+  form builder; this only fixes the layout.
+- **Alternatives:** `float-none` on the legend (changes its look in every field); `w-100` on the
+  options (works, but keeps the trap for the next field).
+- **Status:** Accepted (proposal)
+- **Applied in:** `modules/Core/Views/sections/fields/choices.php`,
+  `modules/Core/Tests/SectionFieldsTest.php`, `docs/sections.md`.
+
+## D-60-03 — Files: a two-row folder toolbar
+
+- **Where:** owner's review of 2026-12-01 (the folder actions moved when the details panel opened;
+  the owner's image: the location on top, the actions below it); `modules/Files/Views/manager.php`,
+  `Assets/css/file-manager.css`; `docs/files.md`.
+- **Problem:** one wrapping row held the breadcrumbs, the used space and the actions; with the
+  details panel open the listing narrows and the actions wrap differently ("Delete folder" on a
+  second line).
+- **Proposal (applied):** two rows in the card header: the location with the used space on its
+  right, then the folder's actions (`role="toolbar"`, "Folder actions"). A CSS container query on
+  the listing (`max-width: 40rem`) shows the secondary actions as icons (label visually hidden,
+  `title` tooltip), so the row keeps one line with the panel open; Upload keeps its label. The
+  row is hidden when every action is hidden (no rights in the folder). The file's own actions stay
+  only in the details panel.
+- **Alternatives:** a dropdown "More" for the secondary actions (one more click); moving the
+  actions into the page toolbar above the tree (far from the folder they act on).
+- **Status:** Accepted (proposal)
+- **Applied in:** `modules/Files/Views/manager.php`, `modules/Files/Assets/css/file-manager.css`,
+  `modules/Files/Language/{ca,es,en}/Files.php`, `tests/e2e/backoffice-layout.spec.mjs`,
+  `docs/files.md`.
+
+## D-61-01 — Language of the pages without it in their URL
+
+- **Where:** owner's review of 2026-12-01 (kpEdu: the login form in Spanish while the menu was in
+  Catalan, no language switch on the login; the first visit of a user in Spanish although Catalan
+  is the default); `modules/Core/Filters/Locale.php`, `Modules\Core\I18n\LocaleNegotiator`,
+  `themes/default/Views/partials/language_switch.php`; `docs/i18n.md`.
+- **Problem (causes found):** the non-public paths (sign-in screens, back office) took the
+  browser's `Accept-Language`: a browser in Spanish got the login in Spanish. The public menu in
+  the same header is content: items without a Spanish text fall back to the default language
+  (kpEdu's imported menu only has Catalan), so the form and the menu disagreed. The language
+  switch was only built for public URLs, so the sign-in screens had none. Shield's own texts were
+  not a cause: every Shield line already had a Catalan text (`app/Language/ca/Auth.php` and the
+  Auth module; now checked by `I18nTest::testEveryShieldLineHasACatalanText`).
+- **Proposal (applied):** pages without the language in their URL use the signed-in user's profile
+  language, else the visitor's choice, else the site's default; the browser is not used. The
+  choice: `?lang=<code>` (an available locale, GET only) stored in the session by the `locale`
+  filter (`Modules\Core\I18n\LocaleChoice`, key `core.locale`, then a redirect to the URL without
+  the parameter); the session is only read when it exists (a cookie), so feeds and the sitemap
+  start none. The header's switch (`LocaleUrls::switchLinks()`) shows these links on the sign-in
+  screens for guests (not in the back office nor for signed-in users, whose profile decides); the
+  "Sign in" link of a public page in another language carries `?lang=` (`AccountLink`). The API
+  keeps `Accept-Language` (clients set it on purpose). Not a security matter: a language
+  preference, every page is authorised as before.
+- **Alternatives:** keep `Accept-Language` after the stored choice (a first visit would still be
+  in the browser's language, which the owner did not want); a cookie of its own instead of the
+  session (one more cookie to declare); a `/es/login` prefix on the sign-in screens (changes public
+  URL conventions: excluded paths never carry a prefix, D-37-02).
+- **Status:** Accepted (proposal)
+- **Applied in:** `modules/Core/I18n/LocaleChoice.php`, `modules/Core/Filters/Locale.php`,
+  `modules/Core/I18n/LocaleUrls.php` (`switchLinks()`), `modules/Core/Frontend/AccountLink.php`,
+  `themes/default/Views/partials/language_switch.php`, `modules/Core/Tests/I18nTest.php`,
+  `modules/Core/Tests/LocaleUrlsTest.php`, `tests/e2e/login-language.spec.mjs`, `docs/i18n.md`,
+  `docs/auth.md`, `docs/themes.md`, the user guides.
+## D-62-01 — Password strength meter: own lightweight estimator, no library
+
+- **Where:** owner's review of 2026-12-01; session 62.
+- **Problem:** new-password fields give no feedback on the password's strength.
+- **Proposal:** a Core component with an own estimator (length, classes, sequences, a bundled list
+  of common passwords, the user's own data); the server's rules stay the only rule.
+- **Alternatives:** zxcvbn-ts (MIT; more precise, a dependency of a few hundred kB).
+- **Status:** Decided
+- **Decision (2026-12-01):** the owner chose the own lightweight meter. Session 62 applies it.
+- **Applied (session 62):** `core/forms/password-estimate.js` (estimator) and
+  `core/forms/password-strength.js` (component, started by `core/app.js`); see D-62-02 and
+  `docs/frontend.md`, "Password strength".
+
+## D-62-02 — Strength meter details: common-password list, confirmations, minimum length
+
+- **Where:** session 62; `modules/Core/Assets/js/forms/password-*.js`,
+  `modules/Core/Assets/data/common-passwords.json`, `tools/common-passwords.php`.
+- **Problem:** D-62-01 leaves open where the list of common passwords comes from, whether
+  confirmation fields get a meter, and how the meter treats a password below the minimum.
+- **Proposal (applied):**
+  - The list is **generated from Shield's dictionary** (which the server's `DictionaryValidator`
+    already refuses): the 3,000 letter-only words with the most variants in it (`Password1`,
+    `p@ssw0rd!` count for `password`), ≈ 26 kB, regenerated with `php tools/common-passwords.php`
+    after a Shield update; a test checks every entry is in Shield's dictionary and the file is up
+    to date. Shield's dictionary is not ordered by frequency, so "most variants" stands for "most
+    common".
+  - A **confirmation** field (a second new-password field of the same form after one with a
+    meter) gets no meter, without any attribute; `data-no-strength` opts any field out.
+  - Below the server's minimum length the score is **at most 1** ("weak") and the minimum is shown
+    as an unticked requirement; the meter never blocks the form.
+  - The user's own data: elements marked `data-strength-user` (a form field's value, or the
+    attribute's words), looked up in the field's form.
+  - The backup password (Backup module, `autocomplete="new-password"`) gets the meter too, with
+    the backup's own minimum length.
+- **Alternatives:** a hand-written list of top passwords (no link with what the server refuses);
+  a meter on the confirmation too (noise, it repeats the first one); refusing to submit below a
+  score (the owner wants the server's rules to be the only rule).
+- **Status:** Accepted (proposal)
+
+## D-63-01 — CSV import of users: a password in the file or an invitation link by email
+
+- **Where:** owner's review of 2026-12-01; session 63; Users module.
+- **Problem:** accounts can only be created one by one.
+- **Proposal:** both: a row with a password uses it (with a `must_change` column); a row without
+  one gets a single-use, time-limited link by email to set the password; a preview before
+  anything is written; groups only through the escalation rules.
+- **Alternatives:** A) only invitation links (no passwords in files); B) only passwords in the file.
+- **Status:** Decided
+- **Decision (2026-12-01):** the owner chose both ways. Session 63 applies it.
+- **Applied (session 63):** Users › Import (`Services/UserImport.php`, `docs/users.md`) and the
+  invitation links of the Auth module (`Services/Invitations.php`, `auth/invitation?token=`,
+  `docs/auth.md`); see D-63-03.
+
+## D-63-02 — Masked user ids in the Users URLs
+
+- **Where:** owner's review of 2026-12-01; session 63; `modules/Users`.
+- **Problem:** the user id in the URLs was consecutive (`…/users/access/5`), easy to guess.
+- **Proposal (applied):** the users' CRUD already masked its ids (kpcrudy `maskIds`, global since
+  session 09); the hand-written access screen now takes the same code
+  (`backend/users/access/<masked id>`, `Crud::maskId($id, 'users')`, `Access::url()`) and a plain
+  or forged id answers 404. The bulk actions post masked ids too. Masked ids are not access
+  control: every permission and escalation check is unchanged. Within the Users module only (no
+  URL convention changes elsewhere), so it applies the owner's request.
+- **Status:** Applied (owner's request)
+
+## D-63-03 — Users import: its own screen, settings, invitations and bulk permissions
+
+- **Where:** session 63; `modules/Users`, `modules/Auth`.
+- **Problem:** details the session file leaves open, and one it cannot have as written.
+- **Proposal (applied):**
+  - **Own screen, not kpcrudy's import:** the email, password, groups and invitation live outside
+    the `users` table (Shield identities, `GroupRules`), and kpcrudy's preview does not find
+    duplicates within the file. **URL `backend/users/import-csv`** (not `import`): kpcrudy's
+    development route check refuses an own route at `<crud>/import`, its built-in import URL,
+    even when the CRUD has no import (library request in `docs/library-requests.md`).
+  - Permission `users-users.import` (the `import` operation of the resource, default grant
+    `admin`), `reauth` on every step; uploads also `ratelimit:uploads`.
+  - Settings `Users.importMaxSize` (KB, 2048, 1–10240) and `Users.importMaxRows` (2000,
+    1–10000), Settings › Users › CSV import; `Auth.invitationDays` (7, 1–30), Settings › Security
+    › Login.
+  - The file is read in the upload request and never stored; the preview keeps password **hashes**
+    only, one hour, in a private file of the importing user (`ImportPreviews`).
+  - Passwords are checked with Shield's validators against the **new** account's data (Shield's
+    `strong_password` rule would check the signed-in importer's).
+  - An account without a password gets a random unusable password and an invitation; an inactive
+    account without a password is an error (it could never sign in). The invitation's email is in
+    the recipient's language (profile, else the site's default) and leads to the login once the
+    password is chosen (no automatic sign-in: 2FA and the login rules apply as usual).
+  - Bulk actions use the single actions' permissions: ban/unban `ban`, activate/deactivate
+    `edit`, `forcereset`, `logout`, resend invitation `add` (onboarding accounts), change groups
+    `access` + `reauth` (its own screen, the selection in the session). No new permission.
+- **Alternatives:** kpcrudy's import with hooks (no in-file duplicates, no invitation step);
+  a new permission for bulk actions; signing the user in after the invitation.
+- **Status:** Accepted (proposal)
+
+## D-64-01 — Permission matrix: one group at a time
+
+- **Where:** owner's review of 2026-12-01; `backend/users/permissions`; session 64.
+- **Problem:** a column per group makes the matrix dense with many groups.
+- **Proposal:** a group selector (tabs or a select, `?group=` in the URL) and that group's
+  permissions with a search.
+- **Alternatives:** keep the table with a column filter.
+- **Status:** Decided
+- **Decision (2026-12-01):** the owner chose one group at a time. Session 64 applies it.
+- **Applied (session 64):** see D-64-02 and `docs/users.md`, "Permission matrix".
+
+## D-64-02 — Permission matrix one group at a time: details
+
+- **Where:** session 64; `modules/Users/Controllers/Matrix.php`, `Views/matrix*.php`,
+  `Assets/js/matrix.js`.
+- **Problem:** what D-64-01 leaves open.
+- **Proposal (applied):**
+  - Same URL, `backend/users/permissions`; the group in the query string `?group=<name>` (an
+    unknown group is a 404); default the first group the user may edit, else the first group.
+  - Tabs up to five groups, a select from six (opens the group on change; a "Show" button without
+    JavaScript).
+  - The POST must name one known group (`group`, else 404); only that group's checkboxes are read
+    and saved, whatever else is posted; the rules are unchanged (`users-matrix.edit`, `reauth`,
+    `GrantManager`, `EscalationGuard`, implied permissions, `privilegesChanged`, activity log).
+  - Search (every word, accents ignored, over module, resource, operation labels and permission
+    names) and "Show only granted" only hide rows; hidden rows stay in the form.
+  - The all-groups table stays as a **read-only comparison** at `?compare=1` (auditing,
+    printing); it has no inputs.
+  - Leaving with unsaved changes asks first through the existing `data-dirty-guard`
+    (`beforeunload`); no custom dialog.
+- **Alternatives:** `backend/users/permissions/<group>` (a new URL pattern); remove the all-groups
+  view.
+- **Status:** Accepted (proposal)
+
+## D-65-01 — Caparrella theme: softer carousel overlay, image tint option and a palette from the logo
+
+- **Where:** session 65 (owner's review of 2026-12-01); `themes/caparrella/Theme.php`,
+  `Views/layouts/public.php`, `Assets/css/theme.css`, `Language/*/ThemeCaparrella.php`.
+- **Problem:** the carousel's photos were all turned the same blue (`mix-blend-mode: luminosity`
+  over a blue gradient), the cards' photos and the logos were grey, and the theme was blue on
+  blue. The session file asks for an option (`none`/`soft`/`brand`), photos in their own colours
+  by default and a few accents from the logo, with AA contrast, changing only this theme.
+- **Proposal (applied):**
+  - Two `select` options of the theme (Settings › Theme): `imageOverlay` (`none`, `soft` default,
+    `brand`) and `imageTint` (`none` default, `brand`). The values become classes of the public
+    layout's `<body>` (`cap-overlay-<value> cap-tint-<value>`, through
+    `Themes\Caparrella\Theme::imageClasses()`, which only lets the allowed values through), not of
+    the carousel section: the section view belongs to Pages and a theme override of it for one
+    class would copy the whole view. No inline style.
+  - `none`: a slide without text shows its photo as it is; a slide with text keeps the overlay
+    chosen for its section (dark, primary, light) so its text stays readable. `soft`: no layer on
+    slides without text; on slides with text the section's flat layer becomes a gradient from the
+    text side (at least .7 under the text, AA with any photo; even on phones, where the text takes
+    the whole width). `brand`: the earlier tinted look. `imageTint = brand` gives the cards'
+    photos the blue tone (colour on hover) and greys the logos; `none` keeps both in colour.
+  - Palette (CSS variables): the logo's violet blue `#6d79ce` (decoration) and its deepened
+    `#4553a8` (text, primary); the logo's green `#22c97c` (decoration) and `#157a4c` for text and
+    the "Contact us" button; a warm amber `#f2a33a` / `#8a4f00` (text) from the drawings of the old
+    site's banners (`docs/design/reference-home-current-site.webp`: books, lamp, bus), used
+    sparingly; very light tints of the three for alternate sections and icon circles; lighter
+    variants in dark mode. Used for section title marks and quick-link circles (in turn), the
+    contact button and the top bar's contact link, the news dates (green) and categories (amber),
+    the category pills, and a coloured line on content cards.
+  - The theme's version goes to 1.1.0.
+- **Alternatives:** a per-section class (overriding `Pages/sections/carousel.php` in the theme);
+  one option for both carousel and cards; no warm colour (the logo has none).
+- **Status:** Accepted (proposal)
+
+## D-65-02 — An optional colour setting is a text field, not a colour picker
+
+- **Where:** session 65 (found by its e2e test); `modules/Settings/Forms/FormGenerator.php`,
+  `Views/fields/input.php`.
+- **Problem:** a colour option whose default is empty means "not set" (the default theme's
+  `primaryColorDark`: dark mode keeps the primary colour). The Settings form showed it as
+  `<input type="color">`, which cannot be empty: every save of the Theme tab stored `#000000`, so
+  dark mode got a black primary colour (links and the active menu item failed AA contrast).
+- **Proposal (applied):** a `color` field whose default is empty is rendered as a text field with
+  the pattern `#rgb`/`#rrggbb` and the placeholder `#rrggbb` (the server already validates the
+  same pattern and stores an empty value as "not set"); colours with a default keep the picker.
+  A site that saved the Theme tab before keeps its stored `#000000` until the field is cleared
+  and saved again.
+- **Alternatives:** a "use the default" checkbox beside the picker (more UI and JavaScript).
+- **Status:** Accepted (proposal)

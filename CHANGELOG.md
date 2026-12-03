@@ -9,6 +9,30 @@ manifest.
 
 ## [Unreleased]
 
+### From kpskeletor (sessions 59–65, owner's review of 2026-12-01)
+
+- From kpskeletor session 59: GitHub Actions test PHP 8.3 only; MariaDB and end-to-end jobs on
+  `main` and by hand (D-59-01); upstream `15bdd43`.
+- From kpskeletor session 60: back-office layout fixes: "⋯" row menus of short kpcrudy lists open
+  over the page, checkbox lists of the section editor, two-row Files folder toolbar
+  (D-60-01..03); upstream `5094b52`, `addc358`, `35d8e1d`, `da5db26`, `b74d045`.
+- From kpskeletor session 61: sign-in screens in one language with a language switch, first visit
+  in the default language, never `Accept-Language` (D-61-01); upstream `17e4530`, `e84b38c`,
+  `fe6e290`, `4471461`, `071a6f3`, `a8817ec`, `ee4f4bc`.
+- From kpskeletor session 62: password strength meter on every new-password field (D-62-01,
+  D-62-02); upstream `c71372d`, `6c828a9`, `96d1796`, `7445b48`.
+- From kpskeletor session 63: Users CSV import with a preview (new permission
+  `users-users.import`, settings `Users.importMaxSize`/`importMaxRows`), invitation links
+  (`Auth.invitationDays`), bulk actions and masked ids on the access screen (D-63-01..03); upstream
+  `685eb3c`, `47f94cb`, `93ff4bc`, `0022190`, `161ec7e`, `a51ddf7`, `c7cf2f7`, `eeedd95`.
+- From kpskeletor session 64: permission matrix one group at a time, all-groups table read-only
+  (D-64-01, D-64-02); upstream `9812482`, `e51e7fb`, `0796de8`.
+- From kpskeletor session 65: Caparrella theme 1.1.0: optional carousel overlay and card tint, a
+  palette from the logo; an optional colour setting is a text field (D-65-01, D-65-02); upstream
+  `7176d55`, `1d5b5e0`, `66f2cb7`, `b4534db`, `79382df`.
+- The base's decisions of sessions 59–65 are in `docs/decisions.md` (upstream `2ed3ece` and the
+  commits above).
+
 ### Changed
 
 - **Packages:** installations trust the owner's minisign key for module and theme packages too

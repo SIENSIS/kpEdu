@@ -9,6 +9,7 @@ use Config\Services;
 use Modules\Auth\Tests\AuthTestCase;
 use Modules\Core\I18n\DefaultLocaleOptions;
 use Modules\Core\I18n\Language;
+use Modules\Core\I18n\LocaleChoice;
 use Modules\Core\I18n\LocaleNegotiator;
 use Modules\Core\I18n\LocaleOptions;
 use Modules\Core\I18n\Locales;
@@ -120,19 +121,74 @@ final class I18nTest extends AuthTestCase
         $this->assertArrayHasKey('fr', (new DefaultLocaleOptions())->options());
     }
 
-    public function testAGuestGetsTheBrowserLanguageOrTheCatalanDefault(): void
+    /**
+     * D-61-01: a page without the language in its URL (the sign-in screens) is in the site's
+     * default language on a first visit, whatever the browser asks for; the visitor's choice
+     * (`?lang=`, stored in the session) then applies, only among the available locales.
+     */
+    public function testAGuestGetsTheDefaultLanguageOrTheirChoiceNeverTheBrowsers(): void
     {
         config(App::class)->defaultLocale = 'ca';
 
         $page = $this->withHeaders(['Accept-Language' => 'es-ES,es;q=0.9'])->send('GET', 'login');
-        $this->assertStringContainsString('<html lang="es"', (string) $page->response()->getBody());
+        $this->assertStringContainsString('<html lang="ca"', (string) $page->response()->getBody(), 'A first visit is in the default language.');
 
-        $page = $this->withHeaders(['Accept-Language' => 'de-DE'])->send('GET', 'login');
-        $this->assertStringContainsString('<html lang="ca"', (string) $page->response()->getBody());
+        $switch = $this->withHeaders([])->send('GET', 'login?lang=es&return=%2Fbackend');
+        $switch->assertRedirectTo(site_url('login?return=%2Fbackend'));
+        $this->assertSame('es', $_SESSION[LocaleChoice::SESSION_KEY] ?? null);
+
+        $page = $this->withHeaders(['Accept-Language' => 'en'])->send('GET', 'login');
+        $this->assertStringContainsString('<html lang="es"', (string) $page->response()->getBody(), 'The stored choice wins over the browser.');
+
+        $this->send('GET', 'login?lang=fr')->assertOK();
+        $this->assertSame('es', $_SESSION[LocaleChoice::SESSION_KEY] ?? null, 'A language the site does not offer is ignored.');
 
         setting('Core.locales', ['ca', 'en']);
-        $page = $this->withHeaders(['Accept-Language' => 'es'])->send('GET', 'login');
-        $this->assertStringContainsString('<html lang="ca"', (string) $page->response()->getBody(), 'Spanish is not offered.');
+        $page = $this->send('GET', 'login');
+        $this->assertStringContainsString('<html lang="ca"', (string) $page->response()->getBody(), 'Spanish is no longer offered: the default.');
+    }
+
+    public function testTheLanguageChosenOnTheLoginStaysAfterSigningIn(): void
+    {
+        $user = $this->createUser('ana@example.com', 'admin');
+        db_connect()->table('user_profiles')->where('user_id', $user->id)->delete();
+        db_connect()->table('user_profiles')->insert(['user_id' => $user->id, 'name' => 'Ana', 'locale' => null]);
+
+        $this->send('GET', 'login?lang=en');
+        $this->login('ana@example.com');
+        $page = $this->send('GET', 'backend/profile');
+        $this->assertStringContainsString('<html lang="en"', (string) $page->response()->getBody(), 'No profile language: the choice made on the login.');
+
+        db_connect()->table('user_profiles')->where('user_id', $user->id)->update(['locale' => 'es']);
+        $page = $this->send('GET', 'backend/profile');
+        $this->assertStringContainsString('<html lang="es"', (string) $page->response()->getBody(), 'The profile language wins.');
+    }
+
+    /**
+     * Shield has no Catalan: every `Auth.*` line it defines has a Catalan text (the Auth module's
+     * or `app/Language/ca/Auth.php`), so a Catalan sign-in screen never shows Shield's Spanish
+     * fallback (checked while looking for the causes of session 61's report).
+     */
+    public function testEveryShieldLineHasACatalanText(): void
+    {
+        $language = service('language');
+        $this->assertInstanceOf(Language::class, $language);
+        $shield = require ROOTPATH . 'vendor/codeigniter4/shield/src/Language/en/Auth.php';
+        $missing = [];
+
+        foreach (array_keys($shield) as $key) {
+            if (! $language->has('Auth.' . $key, 'ca')) {
+                $missing[] = $key;
+            }
+        }
+
+        $this->assertSame([], $missing);
+    }
+
+    public function testTheSwitchParameterIsOnlyHonouredOnGet(): void
+    {
+        $this->send('POST', 'login?lang=es', ['email' => 'nobody@example.com', 'password' => 'x']);
+        $this->assertArrayNotHasKey(LocaleChoice::SESSION_KEY, $_SESSION ?? []);
     }
 
     public function testTheProfileLanguageWinsOnlyWhenTheSiteOffersIt(): void
@@ -148,7 +204,7 @@ final class I18nTest extends AuthTestCase
         setting('Core.locales', ['ca', 'es']);
         $page = $this->withHeaders(['Accept-Language' => 'es'])->send('GET', 'backend/profile');
         $body = (string) $page->response()->getBody();
-        $this->assertStringContainsString('<html lang="es"', $body, 'English is no longer offered: the browser\'s language.');
+        $this->assertStringContainsString('<html lang="ca"', $body, 'English is no longer offered: the site\'s default, not the browser\'s language (D-61-01).');
         $this->assertStringNotContainsString('value="en"', $body, 'The profile only offers the available locales.');
     }
 

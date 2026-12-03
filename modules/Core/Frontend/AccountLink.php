@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Modules\Core\Frontend;
 
 use CodeIgniter\Shield\Entities\User;
+use Modules\Core\I18n\LocaleChoice;
+use Modules\Core\I18n\Locales;
 use Modules\Core\Menus\MenuBuilder;
 use Modules\Core\Menus\MenuEntry;
 use Throwable;
@@ -39,6 +41,12 @@ final class AccountLink
     {
         if ($user === null) {
             $url = self::route(self::LOGIN_ROUTE);
+            // From a public page in another language than the default, the sign-in screens keep
+            // it (`?lang=`, stored as the visitor's choice by the `locale` filter, D-61-01).
+            $locale = service('localeurls')->locale();
+            if ($url !== null && $locale !== null && $locale !== Locales::default()) {
+                $url = LocaleChoice::url($url, $locale);
+            }
 
             return $url === null ? null : ['kind' => 'login', 'label' => lang('Core.account.signIn'), 'url' => $url, 'icon' => 'bi bi-box-arrow-in-right'];
         }

@@ -25,7 +25,10 @@ l'API. La documentació tècnica per a desenvolupadors i administradors és en a
     sessió**;
   - la **campaneta**, a la barra superior: les darreres notificacions.
 - **Idioma.** El back-office es mostra en l'idioma del teu perfil (català, castellà o anglès). Els
-  rètols que cita aquesta guia són els catalans.
+  rètols que cita aquesta guia són els catalans. A la pantalla d'inici de sessió pots triar
+  l'idioma amb el selector de la capçalera; si el perfil no en té cap de triat, el back-office
+  manté el que hi has triat. Si no en tries cap, s'usa l'idioma per defecte del lloc (no el del
+  navegador).
 
 ## Iniciar la sessió
 
@@ -38,6 +41,12 @@ barra diu **Administració** (o **El meu compte** si no tens cap pantalla de l'a
 - El botó de l'ull al costat de cada camp de contrasenya mostra el que has escrit (**Mostra la
   contrasenya**) i el torna a amagar; la contrasenya sempre torna a quedar amagada en enviar el
   formulari.
+- On tries una contrasenya **nova** (el canvi de contrasenya del perfil, el formulari de
+  restabliment, un usuari nou o l'instal·lador), una barra sota el camp mostra si és segura mentre
+  escrius (**Seguretat: molt feble** … **molt forta**), amb un consell («Evita les contrasenyes
+  habituals…», «Afegeix-hi més paraules o caràcters.») i la llargada mínima, marcada quan s'arriba.
+  És només una guia: les regles del servidor són les que decideixen (una frase llarga de diverses
+  paraules és alhora segura i fàcil de recordar).
 
 - **Recorda'm en aquest dispositiu** (si apareix) manté la sessió oberta en aquest navegador durant
   uns quants dies (14 per defecte). No ho facis servir en ordinadors compartits.
@@ -68,6 +77,14 @@ la teva adreça i prem **Envia l'enllaç**. El correu porta un enllaç d'un sol 
 **Contrasenya nova** (escriu-la dues vegades i prem **Desa la contrasenya**). Per privadesa, la
 pàgina sempre diu que s'ha enviat el correu «si hi ha un compte amb aquesta adreça»: mira
 també la carpeta de correu brossa.
+
+### La primera contrasenya (invitació)
+
+Quan un administrador et crea el compte sense contrasenya, reps un correu «El teu compte a …» amb
+l'enllaç **Tria la meva contrasenya**. S'obre un formulari amb la teva adreça: escriu dues vegades
+una contrasenya nova (la barra sota el camp mostra si és segura) i prem **Desa la contrasenya**;
+després entra. L'enllaç funciona una sola vegada i caduca al cap d'uns dies (7 per defecte); si ha
+caducat, demana a un administrador que te n'enviï un de nou.
 
 ### Bloqueig i caducitat de la sessió
 
@@ -620,6 +637,34 @@ Barra lateral › **Tasques** (`/backend/tutorial`), quan el mòdul està activa
 - **Projectes** i **Sol·licituds** (les que arriben del formulari públic; **Acceptar** crea una tasca i
   **Rebutjar** tanca la sol·licitud), amb els permisos.
 - El giny del tauler **Les meves tasques pendents** mostra les teves.
+
+## Usuaris (administradors)
+
+Configuració › Usuaris mostra els comptes. A més d'afegir-los un per un:
+
+- **Importa usuaris** (botó sobre la llista; cal confirmar la contrasenya): baixa la **plantilla**,
+  omple-la amb un full de càlcul i desa-la com a CSV (UTF-8). Només `email` és obligatòria;
+  `groups` admet noms de grup separats per `|`; amb `password` l'usuari pot entrar de seguida (i
+  l'haurà de canviar en el primer accés si `must_change` no és `0`); sense, rep un enllaç
+  d'invitació per correu. **Comprova el fitxer** mostra cada fila com a *Crear*, *Ometre* (el
+  compte ja existeix) o *Error* amb el motiu; no es desa res fins que prems **Crea N compte(s)**.
+  Només pots donar els grups que podries donar a mà.
+- **Accions sobre la selecció:** marca usuaris a la llista i tria **Bloqueja**, **Desbloqueja**,
+  **Desactiva**, **Activa**, **Obliga a canviar la contrasenya**, **Tanca la sessió a tot arreu**,
+  **Torna a enviar la invitació** o **Canvia els grups…** (afegir a un grup o treure'n, després de
+  confirmar la contrasenya). Cada compte es comprova com si ho fessis un per un: el teu compte, els
+  comptes més forts que el teu i l'últim superadministrador actiu queden fora, i el missatge diu
+  quants s'han fet i quins s'han rebutjat i per què.
+
+### Permisos d'un grup
+
+Configuració › Usuaris i accés › **Permisos** mostra els grups d'un en un: tria'l a les pestanyes de
+dalt (o a la llista quan hi ha molts grups). Marca el que pot fer el grup, recurs a recurs (**Tot**,
+o operacions soltes; **Lectura** i **Res** són dreceres), i prem **Desa els permisos de …**.
+Escriu a **Cerca** per trobar un mòdul, un recurs o un permís, i activa **Mostra només els
+concedits** per veure el que el grup ja té. Si canvies de grup amb canvis sense desar, el navegador
+t'ho pregunta abans. **Compara tots els grups** mostra tots els grups un al costat de l'altre,
+només de lectura.
 
 ## Informació del sistema (administradors)
 

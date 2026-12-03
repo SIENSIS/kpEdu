@@ -103,6 +103,14 @@ final class AuthPolicy
     }
 
     /**
+     * Lifetime of an invitation link, in seconds (`Auth.invitationDays`, 1–30 days).
+     */
+    public function invitationLifetime(): int
+    {
+        return min(30, max(1, $this->int('invitationDays', 7))) * DAY;
+    }
+
+    /**
      * How long a re-authentication ("sudo mode") lasts, in seconds (`Auth.reauthMinutes`).
      */
     public function reauthWindow(): int

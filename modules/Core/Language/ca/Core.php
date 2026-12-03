@@ -485,6 +485,23 @@ return [
             'show' => 'Mostra la contrasenya',
             'hide' => 'Amaga la contrasenya',
         ],
+        'strength' => [
+            'label' => 'Seguretat: {0}',
+            'veryWeak' => 'molt feble',
+            'weak' => 'feble',
+            'fair' => 'acceptable',
+            'strong' => 'forta',
+            'veryStrong' => 'molt forta',
+            'min' => 'Com a mínim {0} caràcters',
+            'minMet' => 'Com a mínim {0} caràcters: fet',
+            'hint' => [
+                'common' => 'Evita les contrasenyes habituals i els petits canvis sobre elles.',
+                'personal' => 'Evita el teu nom, nom d’usuari o correu electrònic.',
+                'sequence' => 'Evita caràcters repetits i seqüències (aaa, 1234, qwerty).',
+                'longer' => 'Afegeix-hi més paraules o caràcters.',
+                'mix' => 'Afegeix-hi més paraules o combina majúscules, xifres i símbols.',
+            ],
+        ],
         'ui'      => ['close' => 'Tanca'],
         'confirm' => [
             'title'  => 'Confirma-ho',

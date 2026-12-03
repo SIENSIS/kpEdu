@@ -92,6 +92,9 @@ class Auth extends ShieldAuth
     /** Lifetime of magic links and password-reset links, in seconds. */
     public int $magicLinkLifetime = HOUR;
 
+    /** Days an invitation link to set the first password stays valid (D-63-01). */
+    public int $invitationDays = 7;
+
     /**
      * `rememberLength` is overwritten with `rememberLifetime` (days) by AuthPolicy.
      *

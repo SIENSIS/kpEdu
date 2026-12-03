@@ -93,9 +93,16 @@ final class LocaleUrlsTest extends AuthTestCase
         $this->send('GET', 'es/news')->assertRedirectTo($urls->url('news', 'ca'));
     }
 
-    public function testTheBackOfficeAndSignInPagesKeepNegotiating(): void
+    public function testTheBackOfficeAndSignInPagesUseTheChoiceOrTheDefault(): void
     {
-        $this->assertStringContainsString('<html lang="es"', $this->withHeaders(['Accept-Language' => 'es'])->html('login'));
+        // D-61-01: no browser negotiation; the sign-in screens have a switch (`?lang=`).
+        $login = $this->withHeaders(['Accept-Language' => 'es'])->html('login');
+        $this->assertStringContainsString('<html lang="ca"', $login);
+        $this->assertStringContainsString('language-switch', $login);
+        $this->assertStringContainsString('login?lang=es', $login);
+        $this->assertStringContainsString('<html lang="es"', $this->withHeaders([])->html('/es/'));
+        $this->assertStringContainsString('login?lang=es', $this->html('/es/'), 'The sign-in link keeps the page\'s language.');
+        $this->assertStringNotContainsString('login?lang=', $this->html('/'), 'Not for the default language.');
 
         $user = $this->createUser('ana@example.com', 'admin');
         db_connect()->table('user_profiles')->where('user_id', $user->id)->delete();
@@ -113,8 +120,10 @@ final class LocaleUrlsTest extends AuthTestCase
         Services::resetSingle('localeurls');
 
         $html = $this->withHeaders(['Accept-Language' => 'es'])->html('/');
-        $this->assertStringContainsString('<html lang="es"', $html, 'The browser\'s language again.');
-        $this->assertStringNotContainsString('language-switch', $html);
+        $this->assertStringContainsString('<html lang="ca"', $html, 'The default language, not the browser\'s (D-61-01).');
+        $this->assertStringContainsString('/?lang=es', $html, 'The switch stores the visitor\'s choice instead.');
+        $this->send('GET', '/?lang=es');
+        $this->assertStringContainsString('<html lang="es"', $this->html('/'));
         $this->expectException(\CodeIgniter\Exceptions\PageNotFoundException::class); // no prefixes
         $this->send('GET', 'es/news');
     }

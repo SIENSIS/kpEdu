@@ -14,7 +14,7 @@
     <input type="hidden" name="token" value="<?= esc($token) ?>">
     <div class="mb-3">
         <label for="password" class="form-label"><?= esc(lang('Auth.profile.newPassword')) ?></label>
-        <input type="password" class="form-control" id="password" name="password" required autocomplete="new-password" autofocus aria-describedby="password-help">
+        <input type="password" class="form-control" id="password" name="password" required autocomplete="new-password" autofocus aria-describedby="password-help" data-strength-min="<?= esc((string) (int) config('Auth')->minimumPasswordLength) ?>">
         <div id="password-help" class="form-text"><?= esc(lang('Auth.profile.passwordHelp', [(int) config('Auth')->minimumPasswordLength])) ?></div>
     </div>
     <div class="mb-3">

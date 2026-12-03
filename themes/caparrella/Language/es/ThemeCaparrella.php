@@ -15,6 +15,15 @@ return [
         'topbarText'     => 'Texto de la barra superior',
         'topbarTextHelp' => 'Líneas separadas por «|»: una dirección de correo se muestra destacada y enlazada, y una línea «Tel: …» enlaza el teléfono.',
         'topbarColor'    => 'Color de la barra superior',
+        'imageOverlay'      => 'Capa sobre las imágenes del carrusel',
+        'imageOverlayHelp'  => 'Ninguna: las fotos tal como son (una diapositiva con texto mantiene la capa de la sección). Suave: solo un degradado ligero donde la diapositiva tiene texto (para leerlo bien). Marca: las fotos teñidas con el azul de la escuela.',
+        'imageOverlayNone'  => 'Ninguna',
+        'imageOverlaySoft'  => 'Suave',
+        'imageOverlayBrand' => 'Marca',
+        'imageTint'         => 'Tono de las imágenes de las tarjetas',
+        'imageTintHelp'     => 'Ninguno: las fotos y los logotipos con sus colores. Marca: teñidos con el azul de la escuela hasta pasar por encima.',
+        'imageTintNone'     => 'Ninguno',
+        'imageTintBrand'    => 'Marca',
     ],
     // Default texts of the options footerContact and topbarText (lines separated by |).
     'defaults' => [

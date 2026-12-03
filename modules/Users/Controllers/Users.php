@@ -13,6 +13,7 @@ use Modules\Auth\Services\Impersonation;
 use Modules\Auth\Services\TwoFactor;
 use Modules\Core\Controllers\BackendController;
 use Modules\Users\Services\UserAccounts;
+use Modules\Users\Services\UserBulk;
 
 /**
  * Users (resource `users-users`, kpcrudy over Shield's `users` table; docs/users.md).
@@ -53,7 +54,9 @@ final class Users extends BackendController
             // 2fa_reset, logged_out_everywhere, impersonation_started) only when the action
             // happens: a generic entry would duplicate them, or record a re-authentication
             // redirect as if the action had been done.
-            ->skipActivity('ban', 'forcereset', 'reset2fa', 'logout', 'impersonate')
+            // Bulk actions write one entry per account (the same services); `bulkgroups` only
+            // opens the group screen.
+            ->skipActivity('ban', 'forcereset', 'reset2fa', 'logout', 'impersonate', 'bulkban', 'bulkunban', 'bulkdeactivate', 'bulkactivate', 'bulkforcereset', 'bulklogout', 'bulkinvite', 'bulkgroups')
             ->setTable('users')
             ->softDeletes(false)
             ->where(['deleted_at' => null])
@@ -84,6 +87,8 @@ final class Users extends BackendController
                 'last_active'      => lang('Users.users.lastActive'),
                 'created_at'       => lang('Users.users.created'),
             ])
+            // The user's own data for the password strength meter (core/forms/password-strength.js).
+            ->fieldType('username', 'text', ['attrs' => ['data-strength-user' => true]])
             ->fieldType('active', 'boolean')
             ->fieldType('status', 'select', ['options' => ['banned' => lang('Users.users.statusBanned')]])
             ->fieldType('last_active', 'datetime')
@@ -96,8 +101,8 @@ final class Users extends BackendController
             ->callbackColumn('two_factor', static fn ($value, array $row): string => self::twoFactorBadge((int) ($row['id'] ?? 0)))
             ->callbackColumn('status', static fn ($value, array $row): string => self::statusBadge($row))
             ->callbackColumn('last_active', static fn ($value): string => $value === null || $value === '' ? '—' : ui_date((string) $value, 'datetime'))
-            ->callbackField('email', static fn ($value, ?array $row, array $field): string => self::input('email', 'email', $row === null ? (string) old('email') : UserAccounts::email((int) $row['id']), $field, 'email'))
-            ->callbackField('password', static fn ($value, ?array $row, array $field): string => self::input('password', 'password', '', $field, 'new-password'))
+            ->callbackField('email', static fn ($value, ?array $row, array $field): string => self::input('email', 'email', $row === null ? (string) old('email') : UserAccounts::email((int) $row['id']), $field, 'email', ['data-strength-user' => true]))
+            ->callbackField('password', static fn ($value, ?array $row, array $field): string => self::input('password', 'password', '', $field, 'new-password', ['data-strength-min' => (string) (int) config('Auth')->minimumPasswordLength]))
             ->callbackField('password_confirm', static fn ($value, ?array $row, array $field): string => self::input('password_confirm', 'password', '', $field, 'new-password'))
             ->setPermission('edit', $manage)
             ->defaultOrder('username', 'asc')
@@ -114,6 +119,11 @@ final class Users extends BackendController
                     $accounts->changeEmail($user, (string) $this->posted('email'), $actor);
                 }
             });
+
+        // Users › Import (CSV, D-63-01): its own screen (`users-users.import` + `reauth`).
+        if ($this->can('users-users.import')) {
+            $crud->addHeaderAction(lang('Users.import.title'), backend_url('users/import-csv'), ['icon' => 'bi bi-upload']);
+        }
 
         $crud->addOperation('ban', static function (string $id, array $row, Crud $crud) use ($accounts, $actor, $target): string|ResponseInterface {
             $user = $target($row);
@@ -167,11 +177,53 @@ final class Users extends BackendController
 
         $crud->addOperation(
             'access',
-            static fn (string $id): ResponseInterface => redirect()->to(backend_url('users/access/' . (int) $id)),
+            static fn (string $id): ResponseInterface => redirect()->to(Access::url((int) $id)),
             ['label' => lang('Users.ops.access'), 'icon' => 'bi bi-person-lock', 'method' => 'get', 'visible' => $other]
         );
 
+        $this->bulkActions($crud, $actor);
+
         return $this->renderCrud($crud);
+    }
+
+    /**
+     * "Actions on the selection" (session 63): each one with the permission of its single
+     * action, checked by kpcrudy record by record, and every account checked again by
+     * `UserBulk` with the single action's rules. Group changes go to their own screen
+     * (`backend/users/bulk-groups`, `users-users.access` + `reauth`).
+     */
+    private function bulkActions(Crud $crud, User $actor): void
+    {
+        $bulk = new UserBulk();
+        $run  = static function (string $action) use ($bulk, $actor): \Closure {
+            return static function (array $ids, Crud $crud) use ($bulk, $action, $actor): ResponseInterface {
+                $result = $bulk->run($action, array_values($ids), $actor);
+
+                return $crud->backToList($result['refused'] === [] ? 'success' : 'warning', UserBulk::message($result));
+            };
+        };
+
+        // Bulk action key => [UserBulk action, permission of the single action].
+        foreach ([
+            'bulkban'        => ['ban', 'ban'],
+            'bulkunban'      => ['unban', 'ban'],
+            'bulkdeactivate' => ['deactivate', 'edit'],
+            'bulkactivate'   => ['activate', 'edit'],
+            'bulkforcereset' => ['forcereset', 'forcereset'],
+            'bulklogout'     => ['logout', 'logout'],
+            'bulkinvite'     => ['invite', 'add'],
+        ] as $key => [$action, $permission]) {
+            $crud->addBulkAction($key, lang('Users.bulk.' . $action), $run($action), [
+                'permission' => $permission,
+                'confirm'    => lang('Users.bulk.' . $action . 'Confirm'),
+            ]);
+        }
+
+        $crud->addBulkAction('bulkgroups', lang('Users.bulk.groups'), static function (array $ids): ResponseInterface {
+            session()->set(BulkGroups::SESSION, array_values(array_map('intval', $ids)));
+
+            return redirect()->to(backend_url('users/bulk-groups'));
+        }, ['permission' => 'access']);
     }
 
     /**
@@ -240,14 +292,20 @@ final class Users extends BackendController
      * The input of a field that is not a column of `users` (saved through Shield by the hooks);
      * kpcrudy prints its label, help and wrapper.
      *
-     * @param array<string, mixed> $field
+     * @param array<string, mixed>       $field
+     * @param array<string, string|true> $attributes extra attributes (`true`: without a value)
      */
-    private static function input(string $name, string $type, string $value, array $field, string $autocomplete): string
+    private static function input(string $name, string $type, string $value, array $field, string $autocomplete, array $attributes = []): string
     {
         $invalid = ($field['error'] ?? '') !== '' ? ' is-invalid' : '';
+        $extra   = '';
+
+        foreach ($attributes as $attribute => $attributeValue) {
+            $extra .= ' ' . esc($attribute, 'attr') . ($attributeValue === true ? '' : '="' . esc($attributeValue, 'attr') . '"');
+        }
 
         return '<input type="' . esc($type, 'attr') . '" class="form-control' . $invalid . '" id="' . esc('kp-' . $name, 'attr') . '"'
-            . ' name="' . esc($name, 'attr') . '" value="' . esc($value, 'attr') . '" autocomplete="' . esc($autocomplete, 'attr') . '" required maxlength="254">';
+            . ' name="' . esc($name, 'attr') . '" value="' . esc($value, 'attr') . '" autocomplete="' . esc($autocomplete, 'attr') . '" required maxlength="254"' . $extra . '>';
     }
 
     private static function groupBadges(?User $user): string

@@ -24,7 +24,10 @@ documentación técnica para desarrolladores y administradores está en inglés 
     actividad, Mis sesiones, Mis tokens de API, Suscripción al calendario y **Cerrar sesión**;
   - la **campana**, en la barra superior: las últimas notificaciones.
 - **Idioma.** El back-office se muestra en el idioma de tu perfil (catalán, castellano o inglés).
-  Los rótulos que cita esta guía son los castellanos.
+  Los rótulos que cita esta guía son los castellanos. En la pantalla de inicio de sesión puedes
+  elegir el idioma con el selector de la cabecera; si tu perfil no tiene ninguno elegido, el
+  back-office mantiene el que elegiste allí. Si no eliges ninguno, se usa el idioma por defecto del
+  sitio (no el del navegador).
 
 ## Iniciar sesión
 
@@ -37,6 +40,12 @@ barra dice **Administración** (o **Mi cuenta** si no tienes ninguna pantalla de
 - El botón del ojo junto a cada campo de contraseña muestra lo que has escrito (**Mostrar la
   contraseña**) y lo vuelve a ocultar; la contraseña siempre vuelve a quedar oculta al enviar el
   formulario.
+- Donde eliges una contraseña **nueva** (el cambio de contraseña del perfil, el formulario de
+  restablecimiento, un usuario nuevo o el instalador), una barra bajo el campo muestra si es segura
+  mientras escribes (**Seguridad: muy débil** … **muy fuerte**), con un consejo («Evita las
+  contraseñas habituales…», «Añade más palabras o caracteres.») y la longitud mínima, marcada al
+  alcanzarla. Es solo una guía: deciden las reglas del servidor (una frase larga de varias palabras
+  es a la vez segura y fácil de recordar).
 
 - **Recuérdame en este dispositivo** (si aparece) mantiene la sesión abierta en ese navegador
   durante unos días (14 por defecto). No lo uses en ordenadores compartidos.
@@ -66,6 +75,14 @@ escribe tu correo y pulsa **Enviar el enlace**. El correo lleva un enlace de un 
 elegir una **Contraseña nueva** (escríbela dos veces y pulsa **Guardar la contraseña**). Por
 privacidad, la página siempre dice que se ha enviado el correo «si existe una cuenta con esta
 dirección»: mira también la carpeta de correo no deseado.
+
+### La primera contraseña (invitación)
+
+Cuando un administrador te crea la cuenta sin contraseña, recibes un correo «Tu cuenta en …» con
+el enlace **Elegir mi contraseña**. Se abre un formulario con tu dirección: escribe dos veces una
+contraseña nueva (la barra bajo el campo muestra si es segura) y pulsa **Guardar la contraseña**;
+después entra. El enlace funciona una sola vez y caduca a los pocos días (7 por defecto); si ha
+caducado, pide a un administrador que te envíe uno nuevo.
 
 ### Bloqueo y caducidad de la sesión
 
@@ -614,6 +631,34 @@ Barra lateral › **Tareas** (`/backend/tutorial`), cuando el módulo está acti
 - **Proyectos** y **Solicitudes** (las que llegan del formulario público; **Aceptar** crea una
   tarea y **Rechazar** cierra la solicitud), con los permisos.
 - El widget del panel **Mis tareas pendientes** muestra las tuyas.
+
+## Usuarios (administradores)
+
+Configuración › Usuarios muestra las cuentas. Además de añadirlas una a una:
+
+- **Importar usuarios** (botón sobre la lista; hay que confirmar la contraseña): descarga la
+  **plantilla**, rellénala con una hoja de cálculo y guárdala como CSV (UTF-8). Solo `email` es
+  obligatoria; `groups` admite nombres de grupo separados por `|`; con `password` el usuario puede
+  entrar enseguida (y deberá cambiarla en el primer acceso si `must_change` no es `0`); sin ella,
+  recibe un enlace de invitación por correo. **Comprobar el archivo** muestra cada fila como
+  *Crear*, *Omitir* (la cuenta ya existe) o *Error* con el motivo; no se guarda nada hasta que
+  pulsas **Crear N cuenta(s)**. Solo puedes dar los grupos que podrías dar a mano.
+- **Acciones sobre la selección:** marca usuarios en la lista y elige **Bloquear**,
+  **Desbloquear**, **Desactivar**, **Activar**, **Obligar a cambiar la contraseña**, **Cerrar la
+  sesión en todas partes**, **Reenviar la invitación** o **Cambiar los grupos…** (añadir a un grupo
+  o quitar de él, tras confirmar la contraseña). Cada cuenta se comprueba como si lo hicieras una a
+  una: tu cuenta, las cuentas más fuertes que la tuya y el último superadministrador activo quedan
+  fuera, y el mensaje dice cuántas se han hecho y cuáles se han rechazado y por qué.
+
+### Permisos de un grupo
+
+Configuración › Usuarios y acceso › **Permisos** muestra los grupos de uno en uno: elígelo en las
+pestañas de arriba (o en la lista cuando hay muchos grupos). Marca lo que puede hacer el grupo,
+recurso a recurso (**Todo**, u operaciones sueltas; **Lectura** y **Nada** son atajos), y pulsa
+**Guardar los permisos de …**. Escribe en **Buscar** para encontrar un módulo, un recurso o un
+permiso, y activa **Mostrar solo los concedidos** para ver lo que el grupo ya tiene. Si cambias de
+grupo con cambios sin guardar, el navegador te lo pregunta antes. **Comparar todos los grupos**
+muestra todos los grupos uno al lado del otro, solo de lectura.
 
 ## Información del sistema (administradores)
 

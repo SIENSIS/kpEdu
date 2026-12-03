@@ -66,3 +66,15 @@ Found in session 24 (Events module):
 | Library | Missing feature | Why it is needed | Workaround | Status |
 |---|---|---|---|---|
 | kpcrudy | `ajax` option for `setRelationNN()` (search box with suggestions, like `setRelation(..., ['ajax' => true])`) | Events audience: "a users field (searchable, AJAX)"; a multiple select of every user does not scale (D-24-04) | Standard multiple select of active users | **Done on kpcrudy `main` for 1.4** (2026-11-12, unreleased): `setRelationNN(..., ['ajax' => true, 'minChars', 'limit', 'max'])`; request: `docs/library-requests/kpcrudy-relationnn-ajax.md`. After 1.4 is published: require `^1.4`, switch the Events users field to `ajax` (D-24-04) |
+
+Found in session 60 (back-office layout fixes):
+
+| Library | Missing feature | Why it is needed | Workaround | Status |
+|---|---|---|---|---|
+| kpcrudy | Row action menus (`rowActionsMenu()`) that are not clipped by the list's `.table-responsive` box (e.g. a fixed-position menu list, or an option to render it outside the table) | In a list with one or two rows the open "⋯" menu is cut off and the table scrolls inside itself; the owner found it in Pages › Reusable blocks (D-60-01) | `core/ui/row-menus.js` places the open list with `position: fixed` through the CSSOM (no template copy, no `vendor/` change) | Open (to request) |
+
+Found in session 63 (Users: CSV import):
+
+| Library | Missing feature | Why it is needed | Workaround | Status |
+|---|---|---|---|---|
+| kpcrudy | `Crud::checkRoutes()` (development) skips the built-in URLs a CRUD does not offer: e.g. `import` when `enableImport()` is not called, `trash`/`emptytrash` without soft deletes | A module's own screen at `<prefix>/import` (the Users CSV import, D-63-01: email, password, invitation and groups live outside the CRUD's table, so kpcrudy's import does not fit) is refused as "captures a URL of the CRUD" although the CRUD has no import | The screen is at `backend/users/import-csv` (D-63-03) | Open (to request) |

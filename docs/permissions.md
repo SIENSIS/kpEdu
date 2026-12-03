@@ -139,11 +139,12 @@ like any other grant.
   permissions and matrix are empty on purpose (default deny). `php spark permissions:check` and
   `ShieldMatrixTest` check that the settings and the table agree.
 - **The permission matrix screen** (Users module, `backend/users/permissions`, menu
-  *Permissions* in the settings zone): groups as columns, the catalogue by module and resource as rows. Viewing needs
-  `users-matrix.view`; saving needs `users-matrix.edit` and re-authentication, saves each group
-  atomically through `GrantManager` and only lets a user change the groups and permissions the
+  *Permissions* in the settings zone): one group at a time (`?group=<name>`, D-64-01), the
+  catalogue by module and resource as rows, with a search; every group side by side, read-only,
+  at `?compare=1`. Viewing needs `users-matrix.view`; saving needs `users-matrix.edit` and
+  re-authentication, saves the one group posted atomically through `GrantManager` and only lets a user change the groups and permissions the
   escalation rules allow ([`users.md`](users.md)). A user's groups and individual permissions
-  are edited in *Groups and permissions* (`backend/users/access/<id>`, `users-users.access` +
+  are edited in *Groups and permissions* (`backend/users/access/<masked id>`, `users-users.access` +
   re-authentication).
 
 ## Checking permissions
