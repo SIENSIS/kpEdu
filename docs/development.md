@@ -129,14 +129,24 @@ server queued for "Send a test".
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every push and pull request:
+`.github/workflows/ci.yml` tests **PHP 8.3 only**, the supported production version (D-59-01; the
+skeleton still installs on PHP 8.2+, and PHPStan analyses for 8.2). It runs:
+
+- on every **pull request** (once, not again for the push): Checks and Secret scanning;
+- on every **push to `main`** (a merged pull request) and from the **"Run workflow"** button of
+  the CI workflow in GitHub's Actions tab (`workflow_dispatch`, any branch): every job, MariaDB
+  and the end-to-end suite included. Run it by hand on a branch before merging a change that may
+  affect MariaDB or the browser (database code, views, JavaScript).
+
+Pushes to other branches without a pull request start nothing. A newer run of the same branch
+cancels the older one.
 
 | Job | What |
 |---|---|
-| Checks (PHP 8.2, 8.3, 8.4) | `composer validate --strict`, `composer audit`, php-cs-fixer (dry run), PHPStan level 6, PHPUnit on SQLite, `csp:check`, `assets:publish --check` (published copies, manifest and the `vendor.json` checksums of `public/assets/vendor`), a fresh SQLite install with a smoke test |
-| Tests on MariaDB (PHP 8.3) | PHPUnit on MariaDB 11.4 and a production install into an empty database |
-| End-to-end and accessibility | a demo site on SQLite and `npm run e2e`; screenshots and the HTML report as the `e2e` artifact |
-| Secret scanning | gitleaks (release binary checked against its checksums) over the whole history, configuration `.gitleaks.toml` (default rules + an allow-list of test fixtures, CI throwaway passwords, examples and lock files; never allow-list a real secret: remove and rotate it). The e2e job generates its administrator password per run |
+| Checks (PHP 8.3; every run) | `composer validate --strict`, `composer audit`, php-cs-fixer (dry run), PHPStan level 6, PHPUnit on SQLite, `csp:check`, `assets:publish --check` (published copies, manifest and the `vendor.json` checksums of `public/assets/vendor`), a fresh SQLite install with a smoke test |
+| Tests on MariaDB (PHP 8.3; `main` and by hand) | PHPUnit on MariaDB 11.4 and a production install into an empty database |
+| End-to-end and accessibility (`main` and by hand) | a demo site on SQLite and `npm run e2e`; screenshots and the HTML report as the `e2e` artifact |
+| Secret scanning (every run) | gitleaks (release binary checked against its checksums) over the whole history, configuration `.gitleaks.toml` (default rules + an allow-list of test fixtures, CI throwaway passwords, examples and lock files; never allow-list a real secret: remove and rotate it). The e2e job generates its administrator password per run |
 
 Dependabot (`.github/dependabot.yml`) proposes weekly Composer, npm and GitHub Actions updates.
 

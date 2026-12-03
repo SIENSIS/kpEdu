@@ -345,7 +345,7 @@ questions") and from each session's report; they are answered with `deploy/decid
 | D-57-03 | 57 | Collapsible folder tree in the file manager: initial state, remembered state, filter, keyboard | Accepted (proposal) |
 | D-58-01 | 58 | The impersonated user's forced steps (password change, 2FA set-up) do not apply while impersonating | Accepted (proposal) |
 | D-58-02 | 58 | One public header partial (`site_header`) for the public and auth layouts; Caparrella's account link and switches in the menu bar | Accepted (proposal) |
-| D-59-01 | 59 | CI on PHP 8.3 only; MariaDB and e2e only on `main` and by hand | Decided |
+| D-59-01 | 59 | CI on PHP 8.3 only; MariaDB and e2e only on `main` and by hand | Applied |
 | D-62-01 | 62 | Password strength meter: own lightweight estimator, no library | Decided |
 | D-63-01 | 63 | CSV import of users: a password in the file or an invitation link by email | Decided |
 | D-64-01 | 64 | Permission matrix: one group at a time | Decided |
@@ -3550,9 +3550,12 @@ questions") and from each session's report; they are answered with `deploy/decid
 - **Proposal:** one `checks` job on 8.3 per pull request (plus gitleaks); `push` only on `main`;
   MariaDB and Playwright only on `main` and with `workflow_dispatch`.
 - **Alternatives:** A) only 8.3, everything on every pull request; B) everything manual.
-- **Status:** Decided
 - **Decision (2026-12-01):** the owner chose the proposal ("8.3 + MariaDB/e2e només a main").
-  Session 59 applies it.
+- **Status:** Applied (session 59). `composer.json` keeps `config.platform.php = 8.2.0` and
+  PHPStan keeps `phpVersion: 80200` (the skeleton still installs on PHP 8.2+; analysing for 8.2 is
+  stricter, not weaker).
+- **Applied in:** `.github/workflows/ci.yml`, `docs/development.md`, `docs/dependencies.md`,
+  `CHANGELOG.md`.
 
 ## D-62-01 — Password strength meter: own lightweight estimator, no library
 
