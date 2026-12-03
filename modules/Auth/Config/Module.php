@@ -94,6 +94,15 @@ final class Module extends ModuleManifest
             'help'    => 'Auth.settings.captchaHelp',
             'group'   => 'security.login',
         ],
+        // Days an invitation link (an account created without a password, D-63-01) stays valid.
+        'invitationDays' => [
+            'type'    => 'int',
+            'default' => 7,
+            'rules'   => 'required|integer|greater_than_equal_to[1]|less_than_equal_to[30]',
+            'label'   => 'Auth.settings.invitationDays',
+            'help'    => 'Auth.settings.invitationDaysHelp',
+            'group'   => 'security.login',
+        ],
         'newDeviceNotice' => [
             'type'    => 'bool',
             'default' => true,

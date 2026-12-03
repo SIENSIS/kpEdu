@@ -31,6 +31,10 @@ $routes->group('', ['namespace' => 'Modules\Auth\Controllers'], static function 
     $routes->get('reset-password/new', 'ResetPasswordController::form', ['as' => 'reset-password-new']);
     $routes->post('reset-password/new', 'ResetPasswordController::update');
 
+    // The first password of an invited account (D-63-01; `auth/*` keeps no language prefix).
+    $routes->get('auth/invitation', 'InvitationController::form', ['as' => 'auth-invitation']);
+    $routes->post('auth/invitation', 'InvitationController::update');
+
     $routes->get('auth/captcha', 'CaptchaController::image', ['as' => 'auth-captcha']);
     $routes->get('auth/lock', 'LockController::show', ['as' => 'auth-lock']);
     $routes->post('auth/lock', 'LockController::unlock');
