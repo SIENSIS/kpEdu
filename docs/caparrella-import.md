@@ -71,7 +71,7 @@ published; while the status chosen is draft, their galleries are imported as **h
 | Blog sections (Notícies, Mobility - ERASMUS, Avisos…) | News categories (an existing category with the same slug is reused) |
 | Post | News post: title, subtitle as summary, the original date (`published_at`, kept when it is published later), the category of its section (the most specific one when it is in several), the first photo as cover, the text and then every photo of its gallery in the body |
 | Page | Pages page with the same tree: a page `<s>/<child>/<id>` hangs from `<s>/<id>`; pages sharing a first segment hang from the one the menu links, or from a new group page (`Galeria`); the menu's dropdowns (Centre, Secretaria…) become group pages. Order: the menu, then the links of the parent page. Pages with subpages use the template "with the subpages beside it" |
-| Text, lists of documents, rows | The page's body (an article) |
+| Text, lists of documents, rows | One Text section of the page (every page is built from sections, D-67-01: the text is written as the body and converted with `ArticleConverter`, the title shown) |
 | Tiles linking to pages or files | A `pages.cards` section (the page is then built from sections; its text becomes `pages.text` sections) |
 | Gallery | A public shared folder `shared/caparrella/<page>` of the Files module with the photos (Files › Shared › caparrella), shown by a `files.gallery` section (hidden on pages with other content while importing as draft) |
 | Main menu | A new public menu **Caparrella (importat)**, the site's main menu (`primary`) when no other menu holds that location (otherwise reported: give it the location in Menus › Public menus) |

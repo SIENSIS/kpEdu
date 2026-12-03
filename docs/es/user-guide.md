@@ -355,10 +355,16 @@ también con palabras al lado.
 
 Barra lateral › **Páginas** (`/backend/pages`): las páginas de la web pública.
 
-- El formulario tiene una pestaña por idioma (el catalán es obligatorio): **Título**, **Alias**
-  (la parte de la dirección; si está vacío se crea a partir del título), **Resumen**, **Texto**,
-  los campos para los buscadores (**Metatítulo**, **Metadescripción**) y la **Imagen destacada**.
-  Los textos sin traducir se muestran en catalán.
+- **Todas las páginas se hacen con secciones**: una página solo de texto es una página con una
+  sección **Texto**. **Añadir** pide el título, la página padre y la visibilidad, y abre el
+  formulario de la primera sección Texto.
+- Editar una página tiene tres pestañas: **Contenido** (sus secciones, más abajo), **Página** y
+  **Revisiones**. **Página** tiene una pestaña por idioma (el catalán es obligatorio): **Título**,
+  **Alias** (la parte de la dirección; si está vacío se crea a partir del título), **Resumen** y
+  los campos para los buscadores (**Metatítulo**, **Metadescripción**); después **Muestra el
+  título arriba** (el título, el resumen y la imagen destacada antes de las secciones; desactivadlo
+  si la página empieza con un banner o un carrusel) y la **Imagen destacada**. Los textos sin
+  traducir se muestran en catalán.
 - **Página padre** coloca la página dentro de una sección: su dirección empieza por la del padre.
 - **Visibilidad**: **Pública**, **Usuarios identificados** o **Grupos** (solo los miembros de los
   grupos elegidos).
@@ -372,20 +378,20 @@ Publicar suele requerir un permiso específico; quien no puede publicar guarda b
 
 ### Páginas hechas con secciones
 
-Una página puede mostrar su texto (**Disposición: Artículo**) o hacerse con **secciones**
-(**Disposición: Secciones**): banners, enlaces rápidos, tarjetas, imagen y texto, llamadas a la
-acción y bloques de texto, una debajo de otra, a toda la anchura de la web. No hace falta código.
+Cada página es una lista de **secciones**: banners, enlaces rápidos, tarjetas, imagen y texto,
+llamadas a la acción, bloques de texto, subpáginas…, una debajo de otra, a toda la anchura de la
+web. No hace falta código. Las páginas que antes eran solo texto se han convertido en una página
+con una sección Texto.
 
-1. En la lista de páginas, abrid el menú de la fila › **Secciones**.
-2. Si el aviso dice que la página muestra su texto, pulsad **Usar secciones** (el texto se
-   conserva).
-3. **Añadir una sección**, elegid el tipo en la galería, rellenad el formulario y **Guardar**. Con
+1. En la lista de páginas, abrid el menú de la fila › **Contenido** (o la pestaña **Contenido**
+   de una página).
+2. **Añadir una sección**, elegid el tipo en la galería, rellenad el formulario y **Guardar**. Con
    los botones de idioma de arriba del formulario escribid los textos de cada idioma; las imágenes
    necesitan un **texto alternativo** (qué muestra la imagen) si no las marcáis como **decorativas**.
-4. Cambiad el orden arrastrando una sección por el asa (o enfocad el asa y usad las flechas arriba
+3. Cambiad el orden arrastrando una sección por el asa (o enfocad el asa y usad las flechas arriba
    y abajo) y pulsad **Guardar el orden**. **Ocultar** conserva una sección sin mostrarla;
    **Duplicar** y **Eliminar** hacen lo que dicen.
-5. **Previsualizar** muestra la página tal como es ahora. Cada cambio queda en las **Revisiones**
+4. **Previsualizar** muestra la página tal como es ahora. Cada cambio queda en las **Revisiones**
    de la página, y restaurar una revisión recupera sus secciones.
 
 #### Más tipos de sección

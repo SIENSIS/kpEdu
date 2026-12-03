@@ -358,10 +358,15 @@ paraules al costat.
 
 Barra lateral › **Pàgines** (`/backend/pages`): les pàgines del web públic.
 
-- El formulari té una pestanya per idioma (el català és obligatori): **Títol**, **Àlies** (la part
-  de l'adreça; si és buit es fa a partir del títol), **Resum**, **Text**, els camps per als
-  cercadors (**Metatítol**, **Metadescripció**) i la **Imatge destacada**. Els textos sense traduir
-  es mostren en català.
+- **Totes les pàgines es fan amb seccions**: una pàgina només de text és una pàgina amb una
+  secció **Text**. **Afegeix** demana el títol, la pàgina pare i la visibilitat, i obre el
+  formulari de la primera secció Text.
+- Editar una pàgina té tres pestanyes: **Contingut** (les seccions, més avall), **Pàgina** i
+  **Revisions**. **Pàgina** té una pestanya per idioma (el català és obligatori): **Títol**,
+  **Àlies** (la part de l'adreça; si és buit es fa a partir del títol), **Resum** i els camps per
+  als cercadors (**Metatítol**, **Metadescripció**); després **Mostra el títol a dalt** (el títol,
+  el resum i la imatge destacada abans de les seccions; desactiveu-ho si la pàgina comença amb un
+  bàner o un carrusel) i la **Imatge destacada**. Els textos sense traduir es mostren en català.
 - **Pàgina pare** col·loca la pàgina dins d'una secció: la seva adreça comença amb la del pare.
 - **Visibilitat**: **Pública**, **Usuaris identificats** o **Grups** (només els membres dels
   grups triats).
@@ -375,20 +380,20 @@ Publicar sol requerir un permís específic; qui no pot publicar desa esborranys
 
 ### Pàgines fetes amb seccions
 
-Una pàgina pot mostrar el seu text (**Disposició: Article**) o fer-se amb **seccions**
-(**Disposició: Seccions**): bàners, enllaços ràpids, targetes, imatge i text, crides a l'acció i
-blocs de text, una sota l'altra, a tota l'amplada del web. No cal escriure codi.
+Cada pàgina és una llista de **seccions**: bàners, enllaços ràpids, targetes, imatge i text,
+crides a l'acció, blocs de text, subpàgines…, una sota l'altra, a tota l'amplada del web. No cal
+escriure codi. Les pàgines que abans eren només text s'han convertit en una pàgina amb una secció
+Text.
 
-1. A la llista de pàgines, obriu el menú de la fila › **Seccions**.
-2. Si l'avís diu que la pàgina mostra el seu text, premeu **Fes servir seccions** (el text es
-   conserva).
-3. **Afegeix una secció**, trieu-ne el tipus a la galeria, ompliu el formulari i **Desa**. Amb els
+1. A la llista de pàgines, obriu el menú de la fila › **Contingut** (o la pestanya **Contingut**
+   d'una pàgina).
+2. **Afegeix una secció**, trieu-ne el tipus a la galeria, ompliu el formulari i **Desa**. Amb els
    botons d'idioma de dalt del formulari escriviu els textos de cada idioma; les imatges necessiten
    un **text alternatiu** (què mostra la imatge) si no les marqueu com a **decoratives**.
-4. Canvieu l'ordre arrossegant una secció per la nansa (o enfoqueu la nansa i feu servir les
+3. Canvieu l'ordre arrossegant una secció per la nansa (o enfoqueu la nansa i feu servir les
    fletxes amunt i avall) i premeu **Desa l'ordre**. **Amaga** conserva una secció sense
    mostrar-la; **Duplica** i **Elimina** fan el que diuen.
-5. **Previsualitza** mostra la pàgina tal com és ara. Cada canvi queda a les **Revisions** de la
+4. **Previsualitza** mostra la pàgina tal com és ara. Cada canvi queda a les **Revisions** de la
    pàgina, i restaurar una revisió en recupera les seccions.
 
 #### Més tipus de secció

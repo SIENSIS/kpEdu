@@ -10,10 +10,24 @@ siblings by **Order**), with their address, status, visibility and dates; filter
 visibility, search by title and slug (a search or filter shows a flat list). The page chosen as
 home page carries a **Home** badge.
 
-The form has one tab per site language (the site's default language required, `docs/i18n.md`): **title**, **slug**, **summary**, **text**
-(the rich-text editor), **meta title**, **meta description** and **canonical URL**; then the
-**parent page**, **order**, **layout** (article or sections, see below), **template**, **visibility** and **groups**, **publication date**,
-**hide from search engines** and the **featured image**.
+**Every page is built from sections** (D-67-01): a page with only text is a page with one
+**Text** section. **New page** asks for the essentials (title and slug per language, parent page,
+visibility and groups) and opens the section editor on a new Text section. Editing a page opens
+its editor with three tabs:
+
+- **Content** (`backend/pages/<id>/sections`): its sections (below, "Pages built from sections");
+- **Page** (`backend/pages/edit/<id>`, the CRUD's edit form): one tab per site language (the
+  site's default language required, `docs/i18n.md`) with **title**, **slug**, **summary**, **meta
+  title**, **meta description** and **canonical URL**; then **Show the title at the top**, the
+  **featured image**, **parent page**, **order**, **visibility** and **groups**, **status**,
+  **publication date**, **hide from search engines** and the author;
+- **Revisions**.
+
+**Show the title at the top** (`pages.show_title`): on, the page starts with its title (`<h1>`),
+its summary and its featured image in the readable column, as the old article pages did (not on
+the home page); off, the `<h1>` is visually hidden and the sections carry the headings (a page
+that starts with a hero or a carousel). New pages have it on; pages from a page model off.
+There is no layout or template to choose any more.
 
 | Operation | Permission | What it does |
 |---|---|---|
@@ -22,7 +36,7 @@ The form has one tab per site language (the site's default language required, `d
 | Revisions (`GET backend/pages/revisions/{id}`) | `pages.show` | Who saved, when, and the changes of each revision (before / after) |
 | Restore a revision (`POST backend/pages/restorerevision/{id}`) | `pages.edit` | Texts, groups, template, visibility, noindex and image go back to that revision |
 | Duplicate (`POST backend/pages/duplicate/{id}`) | `pages.add` | A draft copy under the same parent ("(còpia)", slug `…-copia`), sections included |
-| Sections (`GET backend/pages/{id}/sections`) | `pages.edit` | The section editor of the page (below) |
+| Content (`GET backend/pages/{id}/sections`) | `pages.edit` | The section editor of the page, tab "Content" (below) |
 
 New pages are drafts by the user who creates them. Writes and POST operations are written to the
 activity log by the Core (`AuditedCrud`; labels `Pages.activity.*`).
@@ -83,10 +97,15 @@ sanitiser keeps only icons of the vendored Bootstrap Icons list (and nothing els
 Icons are decorative: when one carries a meaning, write it in words next to it. The public page
 shows the icon (the theme loads Bootstrap Icons); summaries and the sitemap drop it.
 
-## Templates
+## Templates (no longer chosen, D-67-01)
 
-The public theme declares its page templates (`$pageTemplates`, `docs/themes.md`); the default
-theme offers:
+Pages do not offer the theme's page templates any more: every page uses the template
+`sections`. The migration `ConvertArticlePages` turned the old templates into sections (`wide` →
+a wide Text section, `sidebar` → a Text section and a **Subpages** section). The templates below
+are only used by a page still in the old `article` layout (none after the migration; a page in
+that layout is converted when its editor opens, `ArticleConverter`). Themes keep declaring
+`$pageTemplates` without error. The public theme declares its page templates (`$pageTemplates`,
+`docs/themes.md`); the default theme offers:
 
 | Key | Layout |
 |---|---|
@@ -100,10 +119,19 @@ back to `default`. All templates include `Modules\Pages\Views\partials\article`.
 
 ## Pages built from sections
 
-A page's **layout** (D-45-01) is **Article** (the page shows its text, as above) or **Sections**:
-an ordered list of sections edited with forms, shown over the whole width of the public layout.
-Switching keeps the other content (the text stays while the page uses sections, and the other
-way round).
+Every page (D-45-01, D-67-01) is an ordered list of sections edited with forms, shown over the
+whole width of the public layout. The column `pages.layout` stays (`sections` for every page);
+the old `article` layout (a rich-text body in a template) is converted:
+
+- **Migration** `ConvertArticlePages` (run by `php spark modules:sync`): each article page
+  becomes a sections page with its title shown and one Text section with its body in every
+  language (column `wide` for the `wide` template, else `narrow`; spacing small), plus a
+  Subpages section for the `sidebar` template. Sections an article kept from an earlier switch
+  were not shown and stay hidden. The `body` column is kept (older revisions, `down()`).
+  `down()` turns back into articles only the pages whose sections all came from the migration.
+- **At run time** `ArticleConverter` does the same for a page still in `article` layout when its
+  editor opens, after restoring a revision from before the change, and for the pages the
+  CaparrellaImport tool and the demo data write.
 
 Types (session 46 added the last eight; [`sections.md`](sections.md), "The section types"): hero,
 quick links, cards, image and text, call to action, text, carousel, testimonials, logos, embedded
@@ -182,7 +210,8 @@ Every save (and a create, a restore, a duplicate, a change in the section editor
 revision in `page_revisions`: the user, the date, the changed fields and a JSON snapshot of the
 page, its texts, its groups and its sections (with their texts in every language). A
 save that changes nothing adds none. A restore keeps the parent, order, status and publication
-date (D-20-06).
+date (D-20-06). Restoring a revision from before every page was built from sections (D-67-01)
+converts it like the migration (its body becomes a Text section).
 
 ## SEO and the sitemap
 
@@ -202,15 +231,15 @@ Published pages are found by the site search ([`search.md`](search.md), D-50-01;
 `pages.pages`, `Search/PagesSearch.php`): one document per site language (the page's text in that
 language, else the fallback), its path in that language, its audience (public, signed-in users,
 its groups) and `publish_at` as the start of its window, so a scheduled page appears by itself.
-Title ×5, meta title ×3, summary and meta description ×2, body and the texts of its visible
-sections ×1. Drafts, pages in the trash, unreachable subpages and pages marked **noindex** are not
+Title ×5, meta title ×3, summary and meta description ×2, the texts of its visible sections ×1
+(the old body only for a page still in `article` layout). Drafts, pages in the trash, unreachable subpages and pages marked **noindex** are not
 indexed (D-50-02). Every change goes through `Revisions::record()`, which refreshes the page and its
 subpages (their paths start with its slug); the CRUD's trash/restore and publish/unpublish too.
 
 ## Tables
 
-`pages` (with `layout`, added by a later migration), `page_translations` (title, slug, summary,
-body, meta title, meta description, canonical per language), `page_groups`, `page_revisions`,
+`pages` (with `layout` and `show_title`, added by later migrations), `page_translations` (title, slug, summary,
+body — kept for pages converted from articles, not edited any more —, meta title, meta description, canonical per language), `page_groups`, `page_revisions`,
 `page_sections` (page, position, type, options and non-translated values as JSON, hidden) and
 `page_section_translations` (section, locale, translated values as JSON) (one migration each).
 Section images are files of the same folder. Featured images

@@ -359,8 +359,9 @@ questions") and from each session's report; they are answered with `deploy/decid
 | D-64-02 | 64 | Matrix details: `?group=`, tabs up to five groups, one group per POST, read-only comparison at `?compare=1` | Accepted (proposal) |
 | D-65-01 | 65 | Caparrella theme: image options `imageOverlay` / `imageTint` as body classes, and a palette from the logo | Accepted (proposal) |
 | D-65-02 | 65 | An optional colour setting (default empty) is a text field, not a colour picker | Accepted (proposal) |
-| D-66-01 | 66 | Carousel: the section's "Colour over the image" decides in every theme; "Background" hidden at full width | Decided |
-| D-67-01 | 67 | Every page is built from sections, with a "Page" tab; article pages migrated (overrides D-45-01 in its layouts) | Decided |
+| D-66-01 | 66 | Carousel: the section's "Colour over the image" decides in every theme; "Background" hidden at full width | Applied (decided) |
+| D-67-01 | 67 | Every page is built from sections, with a "Page" tab; article pages migrated (overrides D-45-01 in its layouts) | Applied (decided) |
+| D-67-02 | 67 | How session 67 builds D-67-01: `show_title`, the migration and `ArticleConverter`, the tabs, the short new-page form, `pages.subpages`, page templates deprecated | Accepted (proposal) |
 
 ## D-00-01 — Branch names and pushing to `main`
 
@@ -3860,6 +3861,9 @@ questions") and from each session's report; they are answered with `deploy/decid
 - **Status:** Decided
 - **Decision (2026-12-03):** the owner chose "the section decides" and "hide Background at full
   width". Session 66 applies it.
+- **Applied (session 66):** values `theme` and `none` (`PagesSectionType::OVERLAYS`,
+  `overlayValue()`), Caparrella's `imageOverlay` rules scoped to `.kp-overlay-theme`,
+  `SectionType::coversSection()`; `docs/sections.md`, `docs/themes.md`.
 
 ## D-67-01 — Every page is built from sections, with a "Page" tab (overrides D-45-01 in its layouts)
 
@@ -3878,3 +3882,39 @@ questions") and from each session's report; they are answered with `deploy/decid
 - **Status:** Decided
 - **Decision (2026-12-03):** the owner chose sections for every page with a "Page" tab and the
   migration of existing article pages to a Text section. Session 67 applies it.
+- **Applied (session 67):** see D-67-02 and `docs/pages.md`.
+
+## D-67-02 — How session 67 builds D-67-01
+
+- **Where:** session 67; `modules/Pages` (migrations `AddPageShowTitle`, `ConvertArticlePages`,
+  `Services/ArticleConverter.php`, `Controllers/Pages.php`, `Sections.php`, `Views/editor/`,
+  `Views/templates/sections.php`, `Sections/SubpagesSection.php`), `modules/CaparrellaImport`.
+- **Problem:** the details the decision left open.
+- **Proposal (applied):**
+  - **Title block:** a column `pages.show_title` (default `0`, so code that writes sections pages
+    keeps their look); the form sets `1` for new pages, the conversion `1`, page models `0`. On,
+    the template `sections` prints the title, summary and featured image in the readable column
+    (in the container when the first section is a wide Text); never on the home page (as the
+    article).
+  - **Migration:** one Text section per article page with its body in every language (`wide`
+    template → column `wide`; spacing small), a `pages.subpages` section for `sidebar`; empty
+    bodies make no section; sections an article kept from an earlier switch were not shown and
+    stay hidden; the `body` column is kept. The generated sections carry `from_article: true`;
+    `down()` reverts only pages whose sections are all generated (or none). The same rules at run
+    time in `ArticleConverter` (editor opened on an unconverted page, an old revision restored,
+    the CaparrellaImport tool, the demo seeder) — the migration does not call it, so it stays
+    valid if the service changes.
+  - **Editor:** a tab bar (links, `aria-current`) Content / Page / Revisions on the section
+    editor, the CRUD's edit form (kpcrudy layout section `pageForm`) and the revisions page. The
+    list keeps kpcrudy's "Edit" (the Page tab) and the operation "Content" (was "Sections"); the
+    layout switch (`POST backend/pages/<id>/sections/layout`) is removed.
+  - **New page:** the add form asks for title and slug per language, parent, visibility and
+    groups; after saving it opens `backend/pages/<id>/sections/new/pages.text`. A posted
+    `body`, `layout` or `template` is ignored (`PageRepository::FORM_TEXTS`).
+  - **Search:** the body is indexed only for a page still in `article` layout.
+  - **Page templates:** `$pageTemplates` stays valid and unused by Pages (deprecated in
+    `docs/themes.md`, to be removed in a future major version); the template views stay for
+    unconverted pages.
+- **Alternatives:** keep old pages as articles until opened; drop the `body` column; a
+  "Subpages" option in the Page tab instead of a section type.
+- **Status:** Accepted (proposal)
