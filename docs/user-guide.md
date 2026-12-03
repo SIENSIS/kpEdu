@@ -73,6 +73,14 @@ and press **Send the link**. The email contains a single-use link to choose a **
 (type it twice and press **Save the password**). For privacy, the page always says that an email
 was sent "if an account exists for this address": check your spam folder too.
 
+### Your first password (invitation)
+
+When an administrator creates your account without a password, you receive an email "Your account
+on …" with the link **Choose my password**. It opens a form with your email address: type a new
+password twice (the bar under the field shows how strong it is) and press **Save the password**,
+then log in. The link works once and expires after a few days (7 by default); if it has expired,
+ask an administrator to send a new one.
+
 ### Session lock and expiry
 
 - If the administrators set an idle time, the screen **Session locked** appears after a period
@@ -587,6 +595,24 @@ Sidebar › **To-do tasks** (`/backend/tutorial`), when the module is enabled.
 - **Projects** and **Requests** (requests sent from the public form; **Accept** creates a to-do
   task, **Reject** closes the request), with the permissions.
 - The dashboard widget **My pending to-do tasks** lists yours.
+
+## Users (administrators)
+
+Settings › Users lists the accounts. Besides adding them one by one:
+
+- **Import users** (button above the list; you must confirm your password): download the **template**,
+  fill it in with a spreadsheet and save it as CSV (UTF-8). Only `email` is required; `groups`
+  takes group names separated by `|`; with a `password` the user can log in at once (and must
+  change it at the first login unless `must_change` is `0`); without one the user receives an
+  invitation link by email. **Check the file** shows every row as *Create*, *Skip* (the account
+  exists) or *Error* with the reason; nothing is saved until you press **Create N account(s)**.
+  You can only give groups you could give by hand.
+- **Actions on the selection:** tick users in the list and choose **Ban**, **Unban**,
+  **Deactivate**, **Activate**, **Force a password change**, **Sign out everywhere**, **Resend
+  invitation** or **Change groups…** (add to or remove from a group, after confirming your
+  password). Each account is checked as if you did it one by one: your own account, accounts
+  stronger than yours and the last active superadmin are left out, and the message says how many
+  were done and which were refused, and why.
 
 ## System information (administrators)
 

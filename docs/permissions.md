@@ -143,7 +143,7 @@ like any other grant.
   `users-matrix.view`; saving needs `users-matrix.edit` and re-authentication, saves each group
   atomically through `GrantManager` and only lets a user change the groups and permissions the
   escalation rules allow ([`users.md`](users.md)). A user's groups and individual permissions
-  are edited in *Groups and permissions* (`backend/users/access/<id>`, `users-users.access` +
+  are edited in *Groups and permissions* (`backend/users/access/<masked id>`, `users-users.access` +
   re-authentication).
 
 ## Checking permissions

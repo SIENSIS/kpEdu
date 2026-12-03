@@ -78,6 +78,14 @@ la teva adreça i prem **Envia l'enllaç**. El correu porta un enllaç d'un sol 
 pàgina sempre diu que s'ha enviat el correu «si hi ha un compte amb aquesta adreça»: mira
 també la carpeta de correu brossa.
 
+### La primera contrasenya (invitació)
+
+Quan un administrador et crea el compte sense contrasenya, reps un correu «El teu compte a …» amb
+l'enllaç **Tria la meva contrasenya**. S'obre un formulari amb la teva adreça: escriu dues vegades
+una contrasenya nova (la barra sota el camp mostra si és segura) i prem **Desa la contrasenya**;
+després entra. L'enllaç funciona una sola vegada i caduca al cap d'uns dies (7 per defecte); si ha
+caducat, demana a un administrador que te n'enviï un de nou.
+
 ### Bloqueig i caducitat de la sessió
 
 - Si els administradors han fixat un temps d'inactivitat, després d'una estona sense fer res
@@ -629,6 +637,24 @@ Barra lateral › **Tasques** (`/backend/tutorial`), quan el mòdul està activa
 - **Projectes** i **Sol·licituds** (les que arriben del formulari públic; **Acceptar** crea una tasca i
   **Rebutjar** tanca la sol·licitud), amb els permisos.
 - El giny del tauler **Les meves tasques pendents** mostra les teves.
+
+## Usuaris (administradors)
+
+Configuració › Usuaris mostra els comptes. A més d'afegir-los un per un:
+
+- **Importa usuaris** (botó sobre la llista; cal confirmar la contrasenya): baixa la **plantilla**,
+  omple-la amb un full de càlcul i desa-la com a CSV (UTF-8). Només `email` és obligatòria;
+  `groups` admet noms de grup separats per `|`; amb `password` l'usuari pot entrar de seguida (i
+  l'haurà de canviar en el primer accés si `must_change` no és `0`); sense, rep un enllaç
+  d'invitació per correu. **Comprova el fitxer** mostra cada fila com a *Crear*, *Ometre* (el
+  compte ja existeix) o *Error* amb el motiu; no es desa res fins que prems **Crea N compte(s)**.
+  Només pots donar els grups que podries donar a mà.
+- **Accions sobre la selecció:** marca usuaris a la llista i tria **Bloqueja**, **Desbloqueja**,
+  **Desactiva**, **Activa**, **Obliga a canviar la contrasenya**, **Tanca la sessió a tot arreu**,
+  **Torna a enviar la invitació** o **Canvia els grups…** (afegir a un grup o treure'n, després de
+  confirmar la contrasenya). Cada compte es comprova com si ho fessis un per un: el teu compte, els
+  comptes més forts que el teu i l'últim superadministrador actiu queden fora, i el missatge diu
+  quants s'han fet i quins s'han rebutjat i per què.
 
 ## Informació del sistema (administradors)
 

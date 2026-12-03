@@ -12,9 +12,17 @@ Auth's `GroupRules`, and grants through the Core's `GrantManager`, so every esca
 |---|---|---|
 | Users (kpcrudy) | `backend/users` | `users-users.list` (+ `show`, `add`, `edit`) |
 | Row operations | `backend/users/<op>/<masked id>` (POST) | `users-users.<op>` (below) |
-| Groups and permissions of a user | `backend/users/access/<id>` | `users-users.access` + `reauth` |
+| Groups and permissions of a user | `backend/users/access/<masked id>` | `users-users.access` + `reauth` |
+| Import users (CSV) | `backend/users/import-csv` (+ `/template`, `/confirm`) | `users-users.import` + `reauth` |
+| Bulk actions | `backend/users/bulk` (POST, kpcrudy) | the single action's permission (below) |
+| Bulk group change | `backend/users/bulk-groups` | `users-users.access` + `reauth` |
 | Groups (kpcrudy) | `backend/users/groups` | `users-groups.*` (changes need a re-authentication) |
 | Permission matrix | `backend/users/permissions` | `users-matrix.view`; saving `users-matrix.edit` + `reauth` |
+
+User ids never appear as numbers in these URLs (D-63-02): the CRUD masks them (kpcrudy
+`maskIds`, global in `Config\Kpcrudy`) and the access screen takes the same code
+(`Crud::maskId($id, 'users')`, `Access::url()`); a plain or forged id answers 404. Masked ids
+are not access control: every permission and escalation check still applies.
 
 Default grants: `admin` gets every Users permission except `users-users.impersonate` (the
 superadmin, who bypasses the checks, is the only one who impersonates). Menu: "Users", "Groups"
@@ -48,6 +56,57 @@ and "Permissions" in the `settings` zone. Names and URLs: D-15-01 (decided: the 
   account; anybody else only accounts that are not superadmins and hold nothing they do not hold
   themselves (their groups' grants and individual permissions). Every operation but edit is
   refused on one's own account. The buttons are hidden and the server refuses the same.
+
+## Import (CSV)
+
+Users › **Import** (D-63-01; the button above the list with `users-users.import`, default grant
+`admin`; every step behind `reauth`). The screen is at `import-csv` because `import` is the URL of
+kpcrudy's own import (D-63-03).
+
+- **File:** UTF-8, a header row, `,` or `;`, at most `Users.importMaxSize` KB (2048) and
+  `Users.importMaxRows` rows (2000; Settings › Users › CSV import). Checked by the Storage
+  service's validator (`.csv` only, within `Core.uploadTypes`), read in the upload request and
+  **never stored**. A template: `backend/users/import-csv/template`.
+- **Columns:** `email` (required, unique), `username` (empty: made from the email, unique),
+  `first_name`, `last_name` (the profile's name), `groups` (names separated by `|`; empty: the
+  default group), `password`, `must_change` (`0`/`1`, default `1` with a password), `active`
+  (`0`/`1`, default `1`). Unknown columns refuse the file.
+- **Preview** (`UserImport::preview()`): every row is *create*, *skip* (an account with that email
+  exists) or *error* (invalid email, the same email twice in the file, invalid or taken user
+  name, unknown group, a group the importer could not give by hand — `EscalationGuard`, the same
+  rule as the access screen —, a password refused by Shield's validators and the minimum length,
+  checked against the new account's own data, a flag other than `0`/`1`, an inactive account
+  without a password). Nothing is written. Passwords are hashed at once: the preview, kept for one
+  hour in a private file of the importing user (`ImportPreviews`, `writable/users-import/`),
+  never holds a plain password.
+- **Confirm** (`UserImport::import()`): each valid row in its own transaction, checked again
+  (email and user name still free; groups through Auth's `GroupRules`). With a password: Shield's
+  hash, and a forced change at the first login when `must_change` is `1`. **Without a password:**
+  an unusable random password and an **invitation link** by email (`Auth\Services\Invitations`,
+  `docs/auth.md`), valid `Auth.invitationDays` (7). The result says how many accounts were created
+  and invitations sent; an invitation that could not be emailed stays pending ("Resend
+  invitation"). Activity: `user_created` per account (with `import`, groups, invitation) and
+  `users_imported` with the counts; never a password.
+
+## Bulk actions
+
+The list's "Actions on the selection" (kpcrudy `addBulkAction()`, POST with CSRF, masked ids):
+
+| Action | Permission (checked record by record) |
+|---|---|
+| Ban / Unban | `users-users.ban` |
+| Deactivate / Activate | `users-users.edit` (deactivating ends the user's sessions) |
+| Force a password change | `users-users.forcereset` |
+| Sign out everywhere | `users-users.logout` |
+| Resend invitation (accounts with a pending invitation) | `users-users.add` |
+| Change groups… (add to / remove from a group, its own screen) | `users-users.access` + `reauth` |
+
+`Services/UserBulk.php` checks every selected account again with the single action's rules:
+never one's own account nor a stronger one (`canManage()`), never the last active superadmin
+(ban, deactivate), groups only through `GroupRules` (sessions regenerated with
+`privilegesChanged`); nothing is done twice (banning a banned account is reported). The message
+gives "N done, M refused" and the refused accounts with the reason. Each change writes its own
+activity entry (`user_banned`, `user_deactivated`, `group_added`…).
 
 ## Groups and permissions of a user
 
@@ -166,8 +225,9 @@ person (D-25-09).
 
 ## Activity log
 
-CRUD writes are logged by `AuditedCrud`. The module adds `user_created`, `email_changed`,
-`user_banned`, `user_unbanned`, `reset_forced`, `logged_out_everywhere`, `access_refused`
+CRUD writes are logged by `AuditedCrud`. The module adds `user_created`, `users_imported`,
+`email_changed`, `user_banned`, `user_unbanned`, `user_activated`, `user_deactivated`,
+`reset_forced`, `logged_out_everywhere`, `access_refused`
 (labels `Users.activity.*`); the Core logs grant changes (`grants_changed`,
 `permissions_granted`, `permissions_revoked`), Auth group membership, 2FA resets and
 impersonation.
@@ -180,4 +240,7 @@ accounts stronger than the actor, forged POSTs), `ImpersonationTest` (superadmin
 superadmin or a banned user, re-authentication, banner and way back, time limit, sensitive
 actions refused, logout), `GroupsAndMatrixTest` (new groups, reserved names, deletion, 2FA
 policy, re-authentication, matrix saves atomic names and wildcards with implied permissions,
-escalation, a user's access).
+escalation, a user's access, masked ids), `ImportTest` (every kind of row error, nothing written
+before confirming, passwords and invitations, groups beyond the importer's rights, limits,
+permission and re-authentication), `BulkActionsTest` (each action, self and stronger accounts,
+the last superadmin, forged selections, groups with re-authentication, partial results).

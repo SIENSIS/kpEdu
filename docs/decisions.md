@@ -352,7 +352,9 @@ questions") and from each session's report; they are answered with `deploy/decid
 | D-61-01 | 61 | Language of pages without it in their URL: the profile, the visitor's choice (`?lang=`), the default; never `Accept-Language` | Accepted (proposal) |
 | D-62-01 | 62 | Password strength meter: own lightweight estimator, no library | Applied (decided) |
 | D-62-02 | 62 | Strength meter details: list from Shield's dictionary, confirmations skipped, score capped below the minimum | Accepted (proposal) |
-| D-63-01 | 63 | CSV import of users: a password in the file or an invitation link by email | Decided |
+| D-63-01 | 63 | CSV import of users: a password in the file or an invitation link by email | Applied (decided) |
+| D-63-02 | 63 | Masked user ids in every Users URL, the access screen included | Applied (owner's request) |
+| D-63-03 | 63 | Import screen at `import-csv`, its settings, invitations and the bulk actions' permissions | Accepted (proposal) |
 | D-64-01 | 64 | Permission matrix: one group at a time | Decided |
 
 ## D-00-01 — Branch names and pushing to `main`
@@ -3705,6 +3707,51 @@ questions") and from each session's report; they are answered with `deploy/decid
 - **Alternatives:** A) only invitation links (no passwords in files); B) only passwords in the file.
 - **Status:** Decided
 - **Decision (2026-12-01):** the owner chose both ways. Session 63 applies it.
+- **Applied (session 63):** Users › Import (`Services/UserImport.php`, `docs/users.md`) and the
+  invitation links of the Auth module (`Services/Invitations.php`, `auth/invitation?token=`,
+  `docs/auth.md`); see D-63-03.
+
+## D-63-02 — Masked user ids in the Users URLs
+
+- **Where:** owner's review of 2026-12-01; session 63; `modules/Users`.
+- **Problem:** the user id in the URLs was consecutive (`…/users/access/5`), easy to guess.
+- **Proposal (applied):** the users' CRUD already masked its ids (kpcrudy `maskIds`, global since
+  session 09); the hand-written access screen now takes the same code
+  (`backend/users/access/<masked id>`, `Crud::maskId($id, 'users')`, `Access::url()`) and a plain
+  or forged id answers 404. The bulk actions post masked ids too. Masked ids are not access
+  control: every permission and escalation check is unchanged. Within the Users module only (no
+  URL convention changes elsewhere), so it applies the owner's request.
+- **Status:** Applied (owner's request)
+
+## D-63-03 — Users import: its own screen, settings, invitations and bulk permissions
+
+- **Where:** session 63; `modules/Users`, `modules/Auth`.
+- **Problem:** details the session file leaves open, and one it cannot have as written.
+- **Proposal (applied):**
+  - **Own screen, not kpcrudy's import:** the email, password, groups and invitation live outside
+    the `users` table (Shield identities, `GroupRules`), and kpcrudy's preview does not find
+    duplicates within the file. **URL `backend/users/import-csv`** (not `import`): kpcrudy's
+    development route check refuses an own route at `<crud>/import`, its built-in import URL,
+    even when the CRUD has no import (library request in `docs/library-requests.md`).
+  - Permission `users-users.import` (the `import` operation of the resource, default grant
+    `admin`), `reauth` on every step; uploads also `ratelimit:uploads`.
+  - Settings `Users.importMaxSize` (KB, 2048, 1–10240) and `Users.importMaxRows` (2000,
+    1–10000), Settings › Users › CSV import; `Auth.invitationDays` (7, 1–30), Settings › Security
+    › Login.
+  - The file is read in the upload request and never stored; the preview keeps password **hashes**
+    only, one hour, in a private file of the importing user (`ImportPreviews`).
+  - Passwords are checked with Shield's validators against the **new** account's data (Shield's
+    `strong_password` rule would check the signed-in importer's).
+  - An account without a password gets a random unusable password and an invitation; an inactive
+    account without a password is an error (it could never sign in). The invitation's email is in
+    the recipient's language (profile, else the site's default) and leads to the login once the
+    password is chosen (no automatic sign-in: 2FA and the login rules apply as usual).
+  - Bulk actions use the single actions' permissions: ban/unban `ban`, activate/deactivate
+    `edit`, `forcereset`, `logout`, resend invitation `add` (onboarding accounts), change groups
+    `access` + `reauth` (its own screen, the selection in the session). No new permission.
+- **Alternatives:** kpcrudy's import with hooks (no in-file duplicates, no invitation step);
+  a new permission for bulk actions; signing the user in after the invitation.
+- **Status:** Accepted (proposal)
 
 ## D-64-01 — Permission matrix: one group at a time
 

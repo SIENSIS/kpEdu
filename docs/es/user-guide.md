@@ -76,6 +76,14 @@ elegir una **Contraseña nueva** (escríbela dos veces y pulsa **Guardar la cont
 privacidad, la página siempre dice que se ha enviado el correo «si existe una cuenta con esta
 dirección»: mira también la carpeta de correo no deseado.
 
+### La primera contraseña (invitación)
+
+Cuando un administrador te crea la cuenta sin contraseña, recibes un correo «Tu cuenta en …» con
+el enlace **Elegir mi contraseña**. Se abre un formulario con tu dirección: escribe dos veces una
+contraseña nueva (la barra bajo el campo muestra si es segura) y pulsa **Guardar la contraseña**;
+después entra. El enlace funciona una sola vez y caduca a los pocos días (7 por defecto); si ha
+caducado, pide a un administrador que te envíe uno nuevo.
+
 ### Bloqueo y caducidad de la sesión
 
 - Si los administradores han fijado un tiempo de inactividad, tras un rato sin actividad aparece la
@@ -623,6 +631,24 @@ Barra lateral › **Tareas** (`/backend/tutorial`), cuando el módulo está acti
 - **Proyectos** y **Solicitudes** (las que llegan del formulario público; **Aceptar** crea una
   tarea y **Rechazar** cierra la solicitud), con los permisos.
 - El widget del panel **Mis tareas pendientes** muestra las tuyas.
+
+## Usuarios (administradores)
+
+Configuración › Usuarios muestra las cuentas. Además de añadirlas una a una:
+
+- **Importar usuarios** (botón sobre la lista; hay que confirmar la contraseña): descarga la
+  **plantilla**, rellénala con una hoja de cálculo y guárdala como CSV (UTF-8). Solo `email` es
+  obligatoria; `groups` admite nombres de grupo separados por `|`; con `password` el usuario puede
+  entrar enseguida (y deberá cambiarla en el primer acceso si `must_change` no es `0`); sin ella,
+  recibe un enlace de invitación por correo. **Comprobar el archivo** muestra cada fila como
+  *Crear*, *Omitir* (la cuenta ya existe) o *Error* con el motivo; no se guarda nada hasta que
+  pulsas **Crear N cuenta(s)**. Solo puedes dar los grupos que podrías dar a mano.
+- **Acciones sobre la selección:** marca usuarios en la lista y elige **Bloquear**,
+  **Desbloquear**, **Desactivar**, **Activar**, **Obligar a cambiar la contraseña**, **Cerrar la
+  sesión en todas partes**, **Reenviar la invitación** o **Cambiar los grupos…** (añadir a un grupo
+  o quitar de él, tras confirmar la contraseña). Cada cuenta se comprueba como si lo hicieras una a
+  una: tu cuenta, las cuentas más fuertes que la tuya y el último superadministrador activo quedan
+  fuera, y el mensaje dice cuántas se han hecho y cuáles se han rechazado y por qué.
 
 ## Información del sistema (administradores)
 

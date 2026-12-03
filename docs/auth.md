@@ -12,6 +12,7 @@ mode"), the profile and "my sessions" on top of Shield.
 | `GET/POST logout` | GET asks for confirmation; the logout is a POST with the CSRF token |
 | `GET/POST login/magic-link`, `GET login/verify-magic-link?token=` | Single-use login link by email |
 | `GET/POST reset-password`, `GET/POST reset-password/new?token=` | Reset link by email, then a new password |
+| `GET/POST auth/invitation?token=` | First password of an account created without one (invitation, D-63-01) |
 | `GET auth/captcha` | Captcha image (404 while `Auth.captcha` is off) |
 | `GET/POST auth/lock` | Idle lock screen (`Auth.idleTimeout`) |
 | `backend/profile` (`auth-profile.view`/`.edit`) | Name, email (needs the current password), language, time zone, colour mode, birth date and whether to share the birthday in the calendar (`share_birthday`, off by default; D-25-08, `docs/users.md`) |
@@ -52,7 +53,13 @@ mode"), the profile and "my sessions" on top of Shield.
   validators stay the only rule. Its bundled list of common passwords is a subset of Shield's
   dictionary (`php tools/common-passwords.php` after updating Shield).
 - **Email links:** tokens of 48 hex characters, stored as SHA-256, single use, valid
-  `Auth.magicLinkLifetime` (1 hour). Security emails are sent inline with a 5-second SMTP timeout
+  `Auth.magicLinkLifetime` (1 hour). **Invitations** (D-63-01): an account created without a
+  password (Users › Import) receives a link of the same kind (`LinkTokens::INVITATION`) valid
+  `Auth.invitationDays` days (7, 1–30, Settings › Security › Login), in its language (profile,
+  else the site's default); `auth/invitation?token=` shows the new-password form (strength meter,
+  Shield's rules), sets the password once and sends the user to the login; banned or inactive
+  accounts cannot use it; a new invitation replaces the old link (`Invitations::send()`,
+  `pending()`; activity `invitation_sent`, `invitation_used`). Security emails are sent inline with a 5-second SMTP timeout
   and logged (kind and user id).
 - **Sessions:** cookies HttpOnly, SameSite=Lax, Secure in production; the session id is
   regenerated on login, logout, unlock, password change and privilege change (`GroupRules`,
@@ -140,7 +147,7 @@ operation, `docs/users.md`): a superadmin acts as another user inside their own 
 ## Settings (Settings › Security)
 
 `Auth.minimumPasswordLength`, `absoluteLifetime`, `idleTimeout`, `rememberLifetime`, `captcha`,
-`newDeviceNotice`, `loginAttemptsPerIp`, `loginAttemptsPerAccount`, `loginLockMinutes`,
+`invitationDays`, `newDeviceNotice`, `loginAttemptsPerIp`, `loginAttemptsPerAccount`, `loginLockMinutes`,
 `emailLinksPerIp`, `emailLinksPerAccount`, `reauthMinutes` (15, 1–240). The 2FA policy per group
 is a column of the `groups` table (Users › Groups, D-15-02). Defaults live in `app/Config/Auth.php`. They are edited in
 Settings › Security (`settings.security` + re-authentication, docs/settings.md); the minimum

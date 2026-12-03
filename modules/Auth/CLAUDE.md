@@ -24,7 +24,8 @@ sessions" on top of Shield. Core module (cannot be disabled). Full description: 
 - `Authentication/UserTwoFactorAction.php` (Shield's `login` action, routes `auth/a/*`),
   `Authentication/SessionAuthenticator.php` (remember-me only after the 2FA step).
 - `Services/`: `AuthPolicy` (settings → `config('Auth')`), `LoginThrottle`, `Captcha`,
-  `LinkTokens`, `SecurityMailer`, `SessionTracker`, `DeviceRecognizer`, `PasswordChanger`,
+  `LinkTokens` (magic link, reset, invitation), `Invitations` (D-63-01: the first password of an
+  account created without one, `auth/invitation?token=`, `Auth.invitationDays`), `SecurityMailer`, `SessionTracker`, `DeviceRecognizer`, `PasswordChanger`,
   `GroupRules` (delegates to the Core's `EscalationGuard`), `LoginListener` (Shield
   `login`/`logout` events and the Core's `privilegesChanged` in `Config/Events.php`),
   `TwoFactor` (method, encrypted TOTP secret, reset), `Totp` (otphp + QR SVG), `RecoveryCodes`,
