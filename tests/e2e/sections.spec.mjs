@@ -58,6 +58,26 @@ test.describe('section editor', () => {
         await checkPage(page, url + '/new/pages.cards', 'sections-form');
     });
 
+    test('the carousel form hides Background at full width (D-66-01)', async ({ page }) => {
+        const url = await editorUrl(page);
+        await checkPage(page, url + '/new/pages.carousel', 'sections-form-carousel');
+
+        const background = page.locator('[data-option-background-field]');
+        await expect(page.locator('#so-width')).toHaveValue('full');
+        await expect(background).toBeHidden();
+        await expect(page.locator('#so-overlay, select[name="f[overlay]"]').first()).toHaveValue('theme');
+
+        await page.selectOption('#so-width', 'contained');
+        await expect(background).toBeVisible();
+        await page.selectOption('#so-width', 'full');
+        await expect(background).toBeHidden();
+
+        // Other types always offer it.
+        await page.goto(url + '/new/pages.cards');
+        await page.selectOption('#so-width', 'full');
+        await expect(page.locator('[data-option-background-field]')).toBeVisible();
+    });
+
     test('add a section, reorder it with the keyboard, save and preview', async ({ page }) => {
         test.skip(test.info().project.name !== 'desktop-light', 'Once, at desktop width.');
         const url = await editorUrl(page);

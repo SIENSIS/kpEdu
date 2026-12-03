@@ -91,6 +91,43 @@ test.describe.serial('Caparrella theme', () => {
         await saveTheme(browser, info.project.use.baseURL, OPTIONS);
     });
 
+    test('the section\'s colour over the image wins over the theme option (D-66-01)', async ({ page, browser }, info) => {
+        const response = await page.request.get('/mes-seccions');
+        test.skip(response.status() === 404, 'No Pages demo data.');
+        const expected = {
+            none: { display: 'block', color: 'rgba(0, 0, 0, 0)' },
+            dark: { display: 'block', color: 'rgba(8, 12, 20, 0.62)' },
+            light: { display: 'block', color: 'rgba(255, 255, 255, 0.86)' },
+        };
+
+        for (const overlay of ['none', 'soft', 'brand']) {
+            await saveTheme(browser, info.project.use.baseURL, { ...OPTIONS, imageOverlay: overlay });
+            await page.goto('/mes-seccions', { waitUntil: 'networkidle' });
+
+            // A slide without text (the imported slider's) with each value of the section.
+            for (const [value, want] of Object.entries(expected)) {
+                const layer = await page.locator('.kp-carousel-slide').first().evaluate((slide, cls) => {
+                    slide.querySelector('.kp-hero-body')?.remove();
+                    slide.className = slide.className.replace(/\bkp-overlay-\w+/, `kp-overlay-${cls}`);
+                    const image = slide.querySelector('.kp-hero-bg');
+                    const el = slide.querySelector('.kp-hero-overlay');
+                    return { display: getComputedStyle(el).display, color: getComputedStyle(el).backgroundColor, blend: getComputedStyle(image).mixBlendMode };
+                }, value);
+                expect(layer, `${overlay} / ${value}`).toEqual({ ...want, blend: 'normal' });
+            }
+
+            // primary: the theme's primary colour, not the option's look.
+            const primary = await page.locator('.kp-carousel-slide').first().evaluate((slide) => {
+                slide.className = slide.className.replace(/\bkp-overlay-\w+/, 'kp-overlay-primary');
+                const el = slide.querySelector('.kp-hero-overlay');
+                return { display: getComputedStyle(el).display, color: getComputedStyle(el).backgroundColor };
+            });
+            expect(primary.display).toBe('block');
+            expect(primary.color).not.toBe('rgba(0, 0, 0, 0)');
+        }
+        await saveTheme(browser, info.project.use.baseURL, OPTIONS);
+    });
+
     test('the tint option greys the cards and logos only with brand', async ({ page, browser }, info) => {
         const response = await page.request.get('/portada-seccions');
         test.skip(response.status() === 404, 'No Pages demo data.');

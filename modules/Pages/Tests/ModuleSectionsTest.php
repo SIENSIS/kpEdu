@@ -232,6 +232,71 @@ final class ModuleSectionsTest extends PagesTestCase
         $this->assertStringContainsString('data-carousel-pause', $body);
     }
 
+    /**
+     * D-66-01: the carousel's "Colour over the image" is printed as the slide's class for every
+     * value, with and without text; a stored value no longer offered (or none) reads as `theme`.
+     *
+     * @return iterable<string, array{mixed, string}>
+     */
+    public static function overlays(): iterable
+    {
+        yield 'theme' => ['theme', 'theme'];
+        yield 'none' => ['none', 'none'];
+        yield 'dark' => ['dark', 'dark'];
+        yield 'primary' => ['primary', 'primary'];
+        yield 'light' => ['light', 'light'];
+        yield 'missing' => [null, 'theme'];
+        yield 'unknown' => ['purple', 'theme'];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('overlays')]
+    public function testTheCarouselPrintsTheSectionsOverlayForSlidesWithAndWithoutText(mixed $stored, string $class): void
+    {
+        $file   = service('storage')->storeContents(self::png(16, 9), 'slide.png', 'public', 'modules/pages');
+        $page   = $this->page('Inici', ['layout' => 'sections']);
+        $values = ['slides' => [['image' => ['key' => $file->key, 'decorative' => true], 'link' => null], ['image' => ['key' => $file->key, 'decorative' => true], 'link' => null]], 'height' => 'm', 'rotate' => false, 'interval' => 8];
+
+        if ($stored !== null) {
+            $values['overlay'] = $stored;
+        }
+
+        $this->section($page, 'pages.carousel', $values, ['ca' => ['label' => 'Novetats', 'slides' => [['title' => 'Amb text', 'text' => ''], ['title' => '', 'text' => '']]]], ['width' => 'full']);
+
+        $body = $this->body('GET', 'inici');
+        $this->assertSame(2, preg_match_all('/kp-carousel-slide kp-hero kp-hero-m kp-hero-has-image kp-overlay-' . $class . '"/', $body), 'Both slides (with and without text) carry the section\'s value.');
+        $this->assertSame($class === 'light' ? 2 : 0, substr_count($body, 'data-carousel-slide data-bs-theme="light"'));
+    }
+
+    public function testTheHeroPrintsTheSectionsOverlay(): void
+    {
+        $file = service('storage')->storeContents(self::png(16, 9), 'hero.png', 'public', 'modules/pages');
+        $page = $this->page('Inici', ['layout' => 'sections']);
+        $hero = ['primary' => null, 'primary_style' => 'primary', 'secondary' => null, 'secondary_style' => 'outline-light', 'background' => ['key' => $file->key, 'decorative' => true], 'side_image' => null, 'height' => 's', 'align' => 'start', 'edge' => 'none'];
+        $this->section($page, 'pages.hero', $hero + ['overlay' => 'none'], ['ca' => ['title' => 'Benvinguts', 'text' => '']]);
+        $this->section($page, 'pages.hero', $hero, ['ca' => ['title' => 'Sense valor', 'text' => '']]);
+
+        $body = $this->body('GET', 'inici');
+        $this->assertStringContainsString('kp-hero-has-image kp-overlay-none"', $body);
+        $this->assertStringContainsString('kp-hero-has-image kp-overlay-theme"', $body, 'A hero saved before D-66-01 without a value follows the theme.');
+    }
+
+    public function testTheCarouselFormHidesTheBackgroundAtFullWidthOnly(): void
+    {
+        $page = $this->page('Inici', ['layout' => 'sections']);
+        $this->editor();
+
+        $carousel = $this->body('GET', 'backend/pages/' . $page . '/sections/new/pages.carousel');
+        $this->assertMatchesRegularExpression('/data-option-background-field data-covers-section hidden>/', $carousel, 'A new carousel is full width: no Background.');
+        $this->assertStringContainsString('data-option-width', $carousel);
+        $this->assertStringContainsString('value="theme" selected', $carousel, 'New carousels follow the theme.');
+
+        $id = $this->section($page, 'pages.carousel', ['slides' => [], 'overlay' => 'dark'], ['ca' => ['label' => 'Novetats']], ['width' => 'contained', 'background' => 'light']);
+        $this->assertMatchesRegularExpression('/data-option-background-field data-covers-section>/', $this->body('GET', 'backend/pages/' . $page . '/sections/' . $id), 'Contained: Background shown.');
+
+        $text = $this->body('GET', 'backend/pages/' . $page . '/sections/new/pages.text');
+        $this->assertMatchesRegularExpression('/data-option-background-field>/', $text, 'Other types always show Background.');
+    }
+
     public function testTestimonialsAndLogos(): void
     {
         $logo = service('storage')->storeContents(self::png(16, 9), 'logo.png', 'public', 'modules/pages');
