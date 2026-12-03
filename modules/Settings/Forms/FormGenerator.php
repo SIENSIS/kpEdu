@@ -106,7 +106,9 @@ final class FormGenerator
                 'int', 'float' => 'number',
                 'email'        => 'email',
                 'url'          => 'url',
-                'color'        => 'color',
+                // A colour that may stay empty (default '': "not set", e.g. primaryColorDark) is a
+                // text field: a colour picker cannot be empty and would post #000000 (D-65-02).
+                'color'        => $field->default === '' || $field->default === null ? 'text' : 'color',
                 default        => 'text',
             },
         ], ['debug' => false]);

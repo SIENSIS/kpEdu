@@ -109,4 +109,21 @@ final class SettingsFormTest extends CIUnitTestCase
             'frame-src'  => ['https://video.example.com'],
         ], $sources);
     }
+
+    public function testAColourThatMayStayEmptyIsATextFieldNotAPicker(): void
+    {
+        // D-65-02: a colour picker cannot be empty (browsers post #000000), so an optional colour
+        // whose default is "not set" is a text field with a pattern; the others keep the picker.
+        $generator = new FormGenerator();
+
+        $empty = $generator->field(new Field('option-primaryColorDark', 'Theme.primaryColorDark', 'color', 'ThemeDefault.options.primaryColorDark', '', ''));
+        $this->assertMatchesRegularExpression('/<input type="text"[^>]*name="option-primaryColorDark" value=""/', $empty);
+        $this->assertStringContainsString('pattern="#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})"', $empty);
+
+        $picker = $generator->field(new Field('option-primaryColor', 'Theme.primaryColor', 'color', 'ThemeDefault.options.primaryColor', '#4553a8', '#0d6efd'));
+        $this->assertMatchesRegularExpression('/<input type="color"[^>]*name="option-primaryColor" value="(&#x23;|#)4553a8"/', $picker);
+
+        // An empty post stays empty ("not set"), never black.
+        $this->assertSame('', (new Field('option-primaryColorDark', 'Theme.primaryColorDark', 'color', 'x', '', ''))->cast(''));
+    }
 }

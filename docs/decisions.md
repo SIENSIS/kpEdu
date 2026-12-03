@@ -358,6 +358,7 @@ questions") and from each session's report; they are answered with `deploy/decid
 | D-64-01 | 64 | Permission matrix: one group at a time | Applied (decided) |
 | D-64-02 | 64 | Matrix details: `?group=`, tabs up to five groups, one group per POST, read-only comparison at `?compare=1` | Accepted (proposal) |
 | D-65-01 | 65 | Caparrella theme: image options `imageOverlay` / `imageTint` as body classes, and a palette from the logo | Accepted (proposal) |
+| D-65-02 | 65 | An optional colour setting (default empty) is a text field, not a colour picker | Accepted (proposal) |
 
 ## D-00-01 — Branch names and pushing to `main`
 
@@ -3821,4 +3822,20 @@ questions") and from each session's report; they are answered with `deploy/decid
   - The theme's version goes to 1.1.0.
 - **Alternatives:** a per-section class (overriding `Pages/sections/carousel.php` in the theme);
   one option for both carousel and cards; no warm colour (the logo has none).
+- **Status:** Accepted (proposal)
+
+## D-65-02 — An optional colour setting is a text field, not a colour picker
+
+- **Where:** session 65 (found by its e2e test); `modules/Settings/Forms/FormGenerator.php`,
+  `Views/fields/input.php`.
+- **Problem:** a colour option whose default is empty means "not set" (the default theme's
+  `primaryColorDark`: dark mode keeps the primary colour). The Settings form showed it as
+  `<input type="color">`, which cannot be empty: every save of the Theme tab stored `#000000`, so
+  dark mode got a black primary colour (links and the active menu item failed AA contrast).
+- **Proposal (applied):** a `color` field whose default is empty is rendered as a text field with
+  the pattern `#rgb`/`#rrggbb` and the placeholder `#rrggbb` (the server already validates the
+  same pattern and stores an empty value as "not set"); colours with a default keep the picker.
+  A site that saved the Theme tab before keeps its stored `#000000` until the field is cleared
+  and saved again.
+- **Alternatives:** a "use the default" checkbox beside the picker (more UI and JavaScript).
 - **Status:** Accepted (proposal)
