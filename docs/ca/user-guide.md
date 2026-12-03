@@ -25,7 +25,10 @@ l'API. La documentació tècnica per a desenvolupadors i administradors és en a
     sessió**;
   - la **campaneta**, a la barra superior: les darreres notificacions.
 - **Idioma.** El back-office es mostra en l'idioma del teu perfil (català, castellà o anglès). Els
-  rètols que cita aquesta guia són els catalans.
+  rètols que cita aquesta guia són els catalans. A la pantalla d'inici de sessió pots triar
+  l'idioma amb el selector de la capçalera; si el perfil no en té cap de triat, el back-office
+  manté el que hi has triat. Si no en tries cap, s'usa l'idioma per defecte del lloc (no el del
+  navegador).
 
 ## Iniciar la sessió
 

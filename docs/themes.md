@@ -230,7 +230,7 @@ screens; none: the logo; D-56-02) — these four are `image` options, uploaded i
 with a file input (`docs/settings.md`); a theme gives them defaults with paths under `public/` —
 `primaryColor`,
 `primaryColorDark`, `defaultMode` (auto, light, dark), `forceMode` (empty, light, dark: forces a
-mode and hides the switch), `modeSwitch` (show the light/dark switch), `languageSwitch` (show the public language switch, `docs/i18n.md`), `sidebarColor`, `font`
+mode and hides the switch), `modeSwitch` (show the light/dark switch), `languageSwitch` (show the language switch of the public header and of the sign-in screens, `docs/i18n.md`), `sidebarColor`, `font`
 (system, serif, mono), `footerText`, `cookieNotice`, `showAccountLink` (the account link of the
 public navbar, below), `showSearch` (the site search box of the public navbar, partial
 `partials/search_box`, on by default; inside the collapsed menu at phone width, an icon link to

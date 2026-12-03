@@ -24,7 +24,10 @@ documentación técnica para desarrolladores y administradores está en inglés 
     actividad, Mis sesiones, Mis tokens de API, Suscripción al calendario y **Cerrar sesión**;
   - la **campana**, en la barra superior: las últimas notificaciones.
 - **Idioma.** El back-office se muestra en el idioma de tu perfil (catalán, castellano o inglés).
-  Los rótulos que cita esta guía son los castellanos.
+  Los rótulos que cita esta guía son los castellanos. En la pantalla de inicio de sesión puedes
+  elegir el idioma con el selector de la cabecera; si tu perfil no tiene ninguno elegido, el
+  back-office mantiene el que elegiste allí. Si no eliges ninguno, se usa el idioma por defecto del
+  sitio (no el del navegador).
 
 ## Iniciar sesión
 

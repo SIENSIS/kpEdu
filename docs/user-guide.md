@@ -24,7 +24,10 @@ your activity and personal API tokens. Developers and administrators: see the ot
     sessions, My API tokens, Calendar subscription and **Log out**;
   - the **bell** at the top: your latest notifications.
 - **Language.** The back office is shown in the language of your profile (Catalan, Spanish or
-  English). The labels quoted in this guide are the English ones.
+  English). The labels quoted in this guide are the English ones. On the sign-in screen you can
+  choose the language with the switch in the header; when your profile has none chosen, the back
+  office keeps the one you chose there. Without a choice the site's default language is used (not
+  the browser's).
 
 ## Signing in
 

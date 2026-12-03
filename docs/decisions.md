@@ -349,6 +349,7 @@ questions") and from each session's report; they are answered with `deploy/decid
 | D-60-01 | 60 | kpcrudy row menus placed over the page by a Core script (`position: fixed`) | Accepted (proposal) |
 | D-60-02 | 60 | Choices field: the options right after the legend, the hidden input last | Accepted (proposal) |
 | D-60-03 | 60 | Files: a two-row folder toolbar; icon-only secondary actions in a narrow listing | Accepted (proposal) |
+| D-61-01 | 61 | Language of pages without it in their URL: the profile, the visitor's choice (`?lang=`), the default; never `Accept-Language` | Accepted (proposal) |
 | D-62-01 | 62 | Password strength meter: own lightweight estimator, no library | Decided |
 | D-63-01 | 63 | CSV import of users: a password in the file or an invitation link by email | Decided |
 | D-64-01 | 64 | Permission matrix: one group at a time | Decided |
@@ -3620,6 +3621,40 @@ questions") and from each session's report; they are answered with `deploy/decid
 - **Applied in:** `modules/Files/Views/manager.php`, `modules/Files/Assets/css/file-manager.css`,
   `modules/Files/Language/{ca,es,en}/Files.php`, `tests/e2e/backoffice-layout.spec.mjs`,
   `docs/files.md`.
+
+## D-61-01 — Language of the pages without it in their URL
+
+- **Where:** owner's review of 2026-12-01 (kpEdu: the login form in Spanish while the menu was in
+  Catalan, no language switch on the login; the first visit of a user in Spanish although Catalan
+  is the default); `modules/Core/Filters/Locale.php`, `Modules\Core\I18n\LocaleNegotiator`,
+  `themes/default/Views/partials/language_switch.php`; `docs/i18n.md`.
+- **Problem (causes found):** the non-public paths (sign-in screens, back office) took the
+  browser's `Accept-Language`: a browser in Spanish got the login in Spanish. The public menu in
+  the same header is content: items without a Spanish text fall back to the default language
+  (kpEdu's imported menu only has Catalan), so the form and the menu disagreed. The language
+  switch was only built for public URLs, so the sign-in screens had none. Shield's own texts were
+  not a cause: every Shield line already had a Catalan text (`app/Language/ca/Auth.php` and the
+  Auth module; now checked by `I18nTest::testEveryShieldLineHasACatalanText`).
+- **Proposal (applied):** pages without the language in their URL use the signed-in user's profile
+  language, else the visitor's choice, else the site's default; the browser is not used. The
+  choice: `?lang=<code>` (an available locale, GET only) stored in the session by the `locale`
+  filter (`Modules\Core\I18n\LocaleChoice`, key `core.locale`, then a redirect to the URL without
+  the parameter); the session is only read when it exists (a cookie), so feeds and the sitemap
+  start none. The header's switch (`LocaleUrls::switchLinks()`) shows these links on the sign-in
+  screens for guests (not in the back office nor for signed-in users, whose profile decides); the
+  "Sign in" link of a public page in another language carries `?lang=` (`AccountLink`). The API
+  keeps `Accept-Language` (clients set it on purpose). Not a security matter: a language
+  preference, every page is authorised as before.
+- **Alternatives:** keep `Accept-Language` after the stored choice (a first visit would still be
+  in the browser's language, which the owner did not want); a cookie of its own instead of the
+  session (one more cookie to declare); a `/es/login` prefix on the sign-in screens (changes public
+  URL conventions: excluded paths never carry a prefix, D-37-02).
+- **Status:** Accepted (proposal)
+- **Applied in:** `modules/Core/I18n/LocaleChoice.php`, `modules/Core/Filters/Locale.php`,
+  `modules/Core/I18n/LocaleUrls.php` (`switchLinks()`), `modules/Core/Frontend/AccountLink.php`,
+  `themes/default/Views/partials/language_switch.php`, `modules/Core/Tests/I18nTest.php`,
+  `modules/Core/Tests/LocaleUrlsTest.php`, `tests/e2e/login-language.spec.mjs`, `docs/i18n.md`,
+  `docs/auth.md`, `docs/themes.md`, the user guides.
 ## D-62-01 — Password strength meter: own lightweight estimator, no library
 
 - **Where:** owner's review of 2026-12-01; session 62.

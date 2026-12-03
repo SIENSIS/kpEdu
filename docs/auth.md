@@ -27,6 +27,12 @@ mode"), the profile and "my sessions" on top of Shield.
 
 ## Rules
 
+- **Language (D-61-01):** the sign-in screens are in the visitor's choice (the language switch of
+  their header, `?lang=`, stored in the session) or the site's default, never the browser's
+  `Accept-Language`; after signing in the profile's language wins, else that choice
+  (`docs/i18n.md`, "How the language of a request is chosen"). Every text of these screens has
+  its Catalan, Spanish and English line (Shield's own lines included: `app/Language/ca/Auth.php`).
+
 - **No enumeration:** a failed login always says "the email address or the password is not
   correct" (an unknown email costs a password hash too); magic-link and reset requests always
   answer "if an account exists we have sent an email". Only someone who knows the password learns
