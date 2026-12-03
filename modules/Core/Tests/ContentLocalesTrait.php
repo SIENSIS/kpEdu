@@ -22,14 +22,18 @@ trait ContentLocalesTrait
 {
     /**
      * The shipped languages (`ca`, `es`, `en`, Catalan the site's default and so the required
-     * content language) visited by a browser asking for English: the tests run with
+     * content language) visited by someone who chose English (the API through `Accept-Language`,
+     * the other screens through the stored choice): the tests run with
      * `app.defaultLocale=en` to assert English texts, which would otherwise make English the
      * default content language.
      */
     protected function useShippedContentLocales(): void
     {
         setting('Core.defaultLocale', 'ca');
+        // The API negotiates with Accept-Language; the back office and the sign-in screens take
+        // the visitor's choice instead (D-61-01), kept in the test's session.
         $this->withHeaders(['Accept-Language' => 'en']);
+        $this->visitorLocale = 'en'; // AuthTestCase
     }
 
     /**

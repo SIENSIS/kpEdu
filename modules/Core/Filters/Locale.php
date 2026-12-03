@@ -23,6 +23,8 @@ final class Locale implements FilterInterface
 {
     /**
      * @param list<string>|null $arguments
+     *
+     * @return ResponseInterface|null
      */
     public function before(RequestInterface $request, $arguments = null)
     {

@@ -87,7 +87,6 @@ final class LocaleChoice
     {
         $uri   = $request->getUri();
         $query = $request->getGet();
-        $query = is_array($query) ? $query : [];
         unset($query[self::PARAM]);
 
         $route = $uri instanceof SiteURI ? $uri->getRoutePath() : ltrim($uri->getPath(), '/');

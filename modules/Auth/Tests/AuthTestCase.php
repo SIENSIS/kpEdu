@@ -9,6 +9,7 @@ use CodeIgniter\Exceptions\PageNotFoundException;
 use CodeIgniter\Shield\Entities\User;
 use CodeIgniter\Shield\Models\UserModel;
 use CodeIgniter\Test\CIUnitTestCase;
+use Modules\Core\I18n\LocaleChoice;
 use CodeIgniter\Test\DatabaseTestTrait;
 use CodeIgniter\Test\FeatureTestTrait;
 use CodeIgniter\Test\TestResponse;
@@ -40,6 +41,13 @@ abstract class AuthTestCase extends CIUnitTestCase
 
     /** @var array<string, string> */
     protected array $cookies = [];
+
+    /**
+     * A language every request of the test carries as the visitor's choice (`?lang=`, D-61-01),
+     * unless the session already has one: the back office and the sign-in screens no longer follow
+     * the browser's Accept-Language.
+     */
+    protected ?string $visitorLocale = null;
 
     protected function setUp(): void
     {
@@ -98,6 +106,11 @@ abstract class AuthTestCase extends CIUnitTestCase
     protected function send(string $method, string $path, array $params = [], ?array $session = null): TestResponse
     {
         $session ??= $_SESSION ?? [];
+
+        // The visitor's language choice (D-61-01) of tests that read English pages.
+        if ($this->visitorLocale !== null && ! array_key_exists(LocaleChoice::SESSION_KEY, $session)) {
+            $session[LocaleChoice::SESSION_KEY] = $this->visitorLocale;
+        }
 
         if ($method === 'POST' && ! array_key_exists('csrf_test_name', $params)) {
             $session['csrf_test_name'] = 'test-csrf-token';
