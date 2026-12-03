@@ -13,6 +13,7 @@ use Modules\Auth\Services\Impersonation;
 use Modules\Auth\Services\TwoFactor;
 use Modules\Core\Controllers\BackendController;
 use Modules\Users\Services\UserAccounts;
+use Modules\Users\Services\UserBulk;
 
 /**
  * Users (resource `users-users`, kpcrudy over Shield's `users` table; docs/users.md).
@@ -53,7 +54,9 @@ final class Users extends BackendController
             // 2fa_reset, logged_out_everywhere, impersonation_started) only when the action
             // happens: a generic entry would duplicate them, or record a re-authentication
             // redirect as if the action had been done.
-            ->skipActivity('ban', 'forcereset', 'reset2fa', 'logout', 'impersonate')
+            // Bulk actions write one entry per account (the same services); `bulkgroups` only
+            // opens the group screen.
+            ->skipActivity('ban', 'forcereset', 'reset2fa', 'logout', 'impersonate', 'bulkban', 'bulkunban', 'bulkdeactivate', 'bulkactivate', 'bulkforcereset', 'bulklogout', 'bulkinvite', 'bulkgroups')
             ->setTable('users')
             ->softDeletes(false)
             ->where(['deleted_at' => null])
@@ -178,7 +181,48 @@ final class Users extends BackendController
             ['label' => lang('Users.ops.access'), 'icon' => 'bi bi-person-lock', 'method' => 'get', 'visible' => $other]
         );
 
+        $this->bulkActions($crud, $actor);
+
         return $this->renderCrud($crud);
+    }
+
+    /**
+     * "Actions on the selection" (session 63): each one with the permission of its single
+     * action, checked by kpcrudy record by record, and every account checked again by
+     * `UserBulk` with the single action's rules. Group changes go to their own screen
+     * (`backend/users/bulk-groups`, `users-users.access` + `reauth`).
+     */
+    private function bulkActions(Crud $crud, User $actor): void
+    {
+        $bulk = new UserBulk();
+        $run  = static function (string $action) use ($bulk, $actor): \Closure {
+            return static function (array $ids, Crud $crud) use ($bulk, $action, $actor): ResponseInterface {
+                $result = $bulk->run($action, array_values($ids), $actor);
+
+                return $crud->backToList($result['refused'] === [] ? 'success' : 'warning', UserBulk::message($result));
+            };
+        };
+
+        foreach ([
+            'ban'        => 'ban',
+            'unban'      => 'ban',
+            'deactivate' => 'edit',
+            'activate'   => 'edit',
+            'forcereset' => 'forcereset',
+            'logout'     => 'logout',
+            'invite'     => 'add',
+        ] as $action => $permission) {
+            $crud->addBulkAction('bulk' . $action, lang('Users.bulk.' . $action), $run($action), [
+                'permission' => $permission,
+                'confirm'    => lang('Users.bulk.' . $action . 'Confirm'),
+            ]);
+        }
+
+        $crud->addBulkAction('bulkgroups', lang('Users.bulk.groups'), static function (array $ids): ResponseInterface {
+            session()->set(BulkGroups::SESSION, array_values(array_map('intval', $ids)));
+
+            return redirect()->to(backend_url('users/bulk-groups'));
+        }, ['permission' => 'access']);
     }
 
     /**

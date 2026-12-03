@@ -11,6 +11,7 @@ use Modules\Core\Crud\CrudFactory;
  * - `backend/users/access/<masked id>`: a user's groups and individual permissions
  *   (`users-users.access` + `reauth`);
  * - `backend/users/import…`: CSV import with a preview (`users-users.import` + `reauth`);
+ * - `backend/users/bulk-groups`: group change of the list's selection (`users-users.access` + `reauth`);
  * - `backend/users/permissions`: the permission matrix (`users-matrix.view`; saving needs
  *   `users-matrix.edit` + `reauth`);
  * - `backend/users/groups…`: the groups (kpcrudy; changes need a re-authentication, checked by
@@ -33,6 +34,10 @@ $routes->group(backend_path('users'), ['namespace' => 'Modules\Users\Controllers
     $routes->get('import/template', 'Import::template', ['filter' => 'can:users-users.import']);
     $routes->post('import', 'Import::upload', ['filter' => ['can:users-users.import', 'reauth', 'ratelimit:uploads']]);
     $routes->post('import/confirm', 'Import::confirm', $import);
+
+    // Bulk group change of the users list's selection (kept in the session).
+    $routes->get('bulk-groups', 'BulkGroups::show', $access + ['as' => 'users-bulk-groups']);
+    $routes->post('bulk-groups', 'BulkGroups::save', $access);
 
     $routes->get('permissions', 'Matrix::index', ['as' => 'users-matrix', 'filter' => 'can:users-matrix.view']);
     $routes->post('permissions', 'Matrix::save', ['filter' => ['can:users-matrix.edit', 'reauth']]);
