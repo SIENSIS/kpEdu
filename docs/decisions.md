@@ -359,6 +359,8 @@ questions") and from each session's report; they are answered with `deploy/decid
 | D-64-02 | 64 | Matrix details: `?group=`, tabs up to five groups, one group per POST, read-only comparison at `?compare=1` | Accepted (proposal) |
 | D-65-01 | 65 | Caparrella theme: image options `imageOverlay` / `imageTint` as body classes, and a palette from the logo | Accepted (proposal) |
 | D-65-02 | 65 | An optional colour setting (default empty) is a text field, not a colour picker | Accepted (proposal) |
+| D-66-01 | 66 | Carousel: the section's "Colour over the image" decides in every theme; "Background" hidden at full width | Decided |
+| D-67-01 | 67 | Every page is built from sections, with a "Page" tab; article pages migrated (overrides D-45-01 in its layouts) | Decided |
 
 ## D-00-01 — Branch names and pushing to `main`
 
@@ -3839,3 +3841,40 @@ questions") and from each session's report; they are answered with `deploy/decid
   and saved again.
 - **Alternatives:** a "use the default" checkbox beside the picker (more UI and JavaScript).
 - **Status:** Accepted (proposal)
+
+## D-66-01 — Carousel: the section's "Colour over the image" decides; "Background" hidden at full width
+
+- **Where:** owner's report of 2026-12-03 (kpEdu, Caparrella theme, home page carousel imported
+  from the old site); `modules/Pages/Sections/CarouselSection.php`, `Views/sections/carousel.php`,
+  `themes/caparrella/Assets/css/theme.css`, the Core's section options form; session 66.
+- **Problem:** changing the carousel's "Colour over the image" or "Background" changed nothing.
+  Caparrella's option `imageOverlay` (D-65-01) hides the layer (`none`, `soft`) or paints the
+  school's blue (`brand`) on slides without text, ignoring the section's value; a full-width
+  carousel covers its section, so its background is never seen.
+- **Proposal:** the section decides in every theme: new values `theme` ("Theme default", the
+  default: Caparrella's `imageOverlay`, the default theme's dark layer) and `none`, beside
+  `dark`, `primary`, `light`; "Background" hidden in the form while the width is "Full width" for
+  section types whose content covers the section.
+- **Alternatives:** A) the theme decides and the form hides the field when the active theme
+  ignores it. B) make the background visible around a full-width carousel.
+- **Status:** Decided
+- **Decision (2026-12-03):** the owner chose "the section decides" and "hide Background at full
+  width". Session 66 applies it.
+
+## D-67-01 — Every page is built from sections, with a "Page" tab (overrides D-45-01 in its layouts)
+
+- **Where:** owner's request of 2026-12-03 (after using kpEdu); the Pages module; session 67.
+- **Problem:** editors choose between an `article` page (rich-text body in a theme template) and a
+  `sections` page, and the page form mixes content with settings. A text-only page is the same as
+  a sections page with one Text section.
+- **Proposal:** one kind of page: the section editor with tabs "Sections" and "Page" (title, slug,
+  summary, parent, visibility, publishing, featured image, SEO meta, author); no body, layout or
+  template fields in the UI; a migration converts every article page to a `pages.text` section
+  (per language, column from its template) keeping the body column for `down()`; an option "Show
+  the title at the top" replaces what the article template did; a section type `pages.subpages`
+  replaces the `sidebar` template; themes' `$pageTemplates` stay valid but unused.
+- **Alternatives:** keep old article pages as they are until someone opens them (new pages only
+  in sections).
+- **Status:** Decided
+- **Decision (2026-12-03):** the owner chose sections for every page with a "Page" tab and the
+  migration of existing article pages to a Text section. Session 67 applies it.
