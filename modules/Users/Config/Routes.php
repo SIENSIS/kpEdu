@@ -10,6 +10,7 @@ use Modules\Core\Crud\CrudFactory;
  *
  * - `backend/users/access/<masked id>`: a user's groups and individual permissions
  *   (`users-users.access` + `reauth`);
+ * - `backend/users/import…`: CSV import with a preview (`users-users.import` + `reauth`);
  * - `backend/users/permissions`: the permission matrix (`users-matrix.view`; saving needs
  *   `users-matrix.edit` + `reauth`);
  * - `backend/users/groups…`: the groups (kpcrudy; changes need a re-authentication, checked by
@@ -25,6 +26,13 @@ $routes->group(backend_path('users'), ['namespace' => 'Modules\Users\Controllers
     // The user's masked id (D-63-02, `Crud::maskId($id, 'users')`); a plain number answers 404.
     $routes->get('access/(:segment)', 'Access::show/$1', $access + ['as' => 'users-access']);
     $routes->post('access/(:segment)', 'Access::save/$1', $access);
+
+    // CSV import (D-63-01): every step needs the permission and a recent re-authentication.
+    $import = ['filter' => ['can:users-users.import', 'reauth']];
+    $routes->get('import', 'Import::index', $import + ['as' => 'users-import']);
+    $routes->get('import/template', 'Import::template', ['filter' => 'can:users-users.import']);
+    $routes->post('import', 'Import::upload', ['filter' => ['can:users-users.import', 'reauth', 'ratelimit:uploads']]);
+    $routes->post('import/confirm', 'Import::confirm', $import);
 
     $routes->get('permissions', 'Matrix::index', ['as' => 'users-matrix', 'filter' => 'can:users-matrix.view']);
     $routes->post('permissions', 'Matrix::save', ['filter' => ['can:users-matrix.edit', 'reauth']]);

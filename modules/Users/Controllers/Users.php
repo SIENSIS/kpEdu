@@ -117,6 +117,11 @@ final class Users extends BackendController
                 }
             });
 
+        // Users › Import (CSV, D-63-01): its own screen (`users-users.import` + `reauth`).
+        if ($this->can('users-users.import')) {
+            $crud->addHeaderAction(lang('Users.import.title'), backend_url('users/import'), ['icon' => 'bi bi-upload']);
+        }
+
         $crud->addOperation('ban', static function (string $id, array $row, Crud $crud) use ($accounts, $actor, $target): string|ResponseInterface {
             $user = $target($row);
 
