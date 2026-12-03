@@ -59,6 +59,7 @@ return [
         'viewGrid'     => 'Cuadrícula',
         'trash'        => 'Papelera',
         'location'     => 'Carpeta actual',
+        'folderActions' => 'Acciones de la carpeta',
         'upload'       => 'Subir',
         'newFolder'    => 'Nueva carpeta',
         'renameFolder' => 'Renombrar',

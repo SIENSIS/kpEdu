@@ -39,6 +39,11 @@ session 23): folders on demand, quotas, `files` rows and browsing through the fo
   per user in `localStorage` (`files.tree.<user id>`; the page passes `user`), "Collapse all",
   a client-side filter, WAI-ARIA tree keys; the Move dialog groups and indents the folders. e2e:
   `tests/e2e/agenda-tree.spec.mjs`.
+- Session 60 (D-60-03): the folder toolbar (`.fm-folder-bar`) is two rows, the location with the
+  used space, then the folder's actions (`data-fm-actions`, `role="toolbar"`); a container query on
+  `.fm-main` (≤ 40rem) shows the secondary actions as icons (`.fm-btn-label` visually hidden,
+  `title`). Keep the actions' `data-fm-*` attributes: the script finds them by attribute. e2e:
+  `tests/e2e/backoffice-layout.spec.mjs`.
 - `Controllers/FileManager.php` (page), `FileApi.php` (JSON); `Views/manager.php`;
   `Assets/js/file-manager.js` (`files/file-manager`), `Assets/css/file-manager.css` (loaded by the
   script: no inline styles).
