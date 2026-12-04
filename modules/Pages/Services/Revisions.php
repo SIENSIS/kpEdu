@@ -24,10 +24,10 @@ use RuntimeException;
 final class Revisions
 {
     /** Columns of `pages` kept in a snapshot. */
-    public const PAGE_FIELDS = ['parent_id', 'position', 'template', 'layout', 'status', 'publish_at', 'visibility', 'noindex', 'featured_image'];
+    public const PAGE_FIELDS = ['parent_id', 'position', 'template', 'layout', 'show_title', 'status', 'publish_at', 'visibility', 'noindex', 'featured_image'];
 
     /** Columns written back by a restore. */
-    public const RESTORED_FIELDS = ['template', 'layout', 'visibility', 'noindex', 'featured_image'];
+    public const RESTORED_FIELDS = ['template', 'layout', 'show_title', 'visibility', 'noindex', 'featured_image'];
 
     /**
      * Records a revision of the page as it is now; nothing when it equals the last revision.
@@ -262,6 +262,10 @@ final class Revisions
         } finally {
             $db->transException(false);
         }
+
+        // A revision from before every page was built from sections (D-67-01): converted the
+        // same way as the migration did (its body becomes a Text section).
+        (new ArticleConverter())->convert($pageId);
 
         $this->record($pageId, $userId, 'restore');
     }

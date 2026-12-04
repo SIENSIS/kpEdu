@@ -44,7 +44,10 @@ final class Updates extends BackendController
 
     public function check(): RedirectResponse
     {
-        @set_time_limit(120);
+        if (! is_cli()) {
+            @set_time_limit(120); // the requests to the release hosts (never the CLI test runner)
+        }
+
         $status = service('updatechecker')->check();
         $back   = redirect()->to(backend_url('updates'));
 

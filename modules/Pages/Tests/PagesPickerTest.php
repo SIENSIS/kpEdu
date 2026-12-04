@@ -39,16 +39,15 @@ final class PagesPickerTest extends PagesTestCase
         $image = PickerField::backend()->upload($user, FeaturedImages::pickerField('featured_image')->scope($user), TestUploadedFile::fromContents(self::png(), 'hero.png'));
         $other = service('storage')->storeContents(self::png(), 'other.png', 'private', 'shared/other');
 
-        $page = $this->body('GET', 'backend/pages/add');
+        // The featured image is a setting of the "Page" tab (D-67-01).
+        $id   = $this->page('Amb imatge');
+        $page = $this->body('GET', 'backend/pages/edit/' . $this->code($id));
         $this->assertStringContainsString('data-component="core/forms/file-picker"', $page);
-        $this->assertStringContainsString('"images":{"name":"image"', $page);
 
-        $this->send('POST', 'backend/pages/add', $this->form(['title' => 'Forjada'], ['featured_image' => $other->key]));
-        $this->assertSame(0, db_connect()->table('page_translations')->where('slug', 'forjada')->countAllResults(), 'A forged key is refused.');
+        $this->send('POST', 'backend/pages/edit/' . $this->code($id), $this->form(['title' => 'Amb imatge', 'slug' => 'amb-imatge'], ['featured_image' => $other->key]));
+        $this->assertNull($this->row($id)['featured_image'], 'A forged key is refused.');
 
-        $this->send('POST', 'backend/pages/add', $this->form(['title' => 'Amb imatge'], ['featured_image' => $image->key]))->assertRedirect();
-        $row = db_connect()->table('page_translations')->where('slug', 'amb-imatge')->get()->getRowArray();
-        $this->assertIsArray($row);
-        $this->assertSame($image->key, $this->row((int) $row['page_id'])['featured_image']);
+        $this->send('POST', 'backend/pages/edit/' . $this->code($id), $this->form(['title' => 'Amb imatge', 'slug' => 'amb-imatge'], ['featured_image' => $image->key]))->assertRedirect();
+        $this->assertSame($image->key, $this->row($id)['featured_image']);
     }
 }

@@ -142,7 +142,10 @@ final class ImportTest extends FilesTestCase
         $this->assertStringStartsWith('public:shared/caparrella/', $folder);
         $this->assertSame(3, $db->table('files')->like('folder', 'shared/caparrella/', 'after')->countAllResults(), 'gallery photos in the Files module');
         $this->assertSame(1, $db->table('folders')->where('disk', 'public')->where('path', 'shared/caparrella')->countAllResults(), 'the galleries\' parent is registered: the file manager shows them');
-        $galleryPages = $db->table('pages')->select('pages.id, pages.status')->join('page_translations', 'page_translations.page_id = pages.id')->where('title', 'Galeria')->where('layout', 'sections')->orderBy('pages.id')->get()->getResultArray();
+        // Pages with a gallery (every page is built from sections since D-67-01: a text page titled
+        // "Galeria" is one too, with a Text section).
+        $withGallery  = array_map('intval', array_column($db->table('page_sections')->select('page_id')->where('type', 'files.gallery')->get()->getResultArray(), 'page_id'));
+        $galleryPages = $db->table('pages')->select('pages.id, pages.status')->join('page_translations', 'page_translations.page_id = pages.id')->where('title', 'Galeria')->whereIn('pages.id', $withGallery)->orderBy('pages.id')->get()->getResultArray();
         $this->assertSame(['draft', 'published'], array_column($galleryPages, 'status'), 'a page that is only a gallery takes the chosen status; one with other content is published');
         $hidden = $db->table('page_sections')->select('type, hidden')->where('page_id', $galleryPages[1]['id'])->orderBy('position')->get()->getResultArray();
         $this->assertSame([['type' => 'pages.text', 'hidden' => '0'], ['type' => 'files.gallery', 'hidden' => '1']], array_map(static fn (array $row): array => ['type' => (string) $row['type'], 'hidden' => (string) $row['hidden']], $hidden), 'its gallery is hidden until the photos are reviewed');

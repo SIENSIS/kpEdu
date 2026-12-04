@@ -84,7 +84,9 @@ final class UpdatesScreensTest extends UpdatesTestCase
 
         // Notified once per version, to the holders of updates.view (admin and superadmin).
         $this->assertSame(2, $this->notifications());
+        $limit = ini_get('max_execution_time');
         $this->send('POST', 'backend/updates/check')->assertRedirectTo(site_url('backend/updates'));
+        $this->assertSame($limit, ini_get('max_execution_time'), 'The check never sets a time limit in the CLI: it would cut the rest of the test run.');
         $this->assertSame(lang('Updates.msg.available', ['Core ' . self::$next]), $_SESSION['success'] ?? null);
         $this->assertSame(2, $this->notifications());
         $this->assertNotEmpty(db_connect()->table('activity_log')->where('action', 'checked')->where('module', 'Updates')->get()->getResultArray());

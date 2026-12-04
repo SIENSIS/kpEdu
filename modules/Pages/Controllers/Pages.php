@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\Pages\Controllers;
 
+use CodeIgniter\HTTP\RedirectResponse;
 use CodeIgniter\HTTP\ResponseInterface;
 use Kpcrudy\Crud;
 use Modules\Core\Content\ContentTranslations;
 use Modules\Core\Content\PublishWorkflow;
 use Modules\Core\Controllers\BackendController;
 use Modules\Core\Crud\AuditedCrud;
-use Modules\Core\Frontend\RichTextEditor;
-use Modules\Core\Security\HtmlSanitizer;
 use Modules\Pages\Search\PagesSearch;
 use Modules\Pages\Services\HomePageResolver;
 use Modules\Pages\Services\PageCopier;
@@ -38,12 +37,18 @@ use RuntimeException;
  * - publish / unpublish (`pages.publish`), preview (`show`), revisions (`show`) with restore
  *   (`edit`), duplicate (`add`), the section editor (`edit`, `PageSections` controller). Every
  *   save records a revision (Revisions).
- * - the layout (D-45-01): `article` (the body) or `sections`; switching keeps the other content.
+ * - every page is built from sections (D-67-01): a new page asks for the essentials (title,
+ *   parent, visibility) and opens the section editor on a new Text section; the edit form is
+ *   the "Page" tab of the editor (settings and meta, `editor/page_settings`), next to "Content"
+ *   (the sections) and "Revisions". No body, layout or template in the forms.
  *
  * Writes and POST operations are logged by the Core (`AuditedCrud`).
  */
 final class Pages extends BackendController
 {
+    /** The page created by this request (the add form), opened next in the section editor. */
+    private ?int $created = null;
+
     public function index(): ResponseInterface|string
     {
         $crud = $this->crud('pages');
@@ -56,31 +61,28 @@ final class Pages extends BackendController
 
         $crud->setTable('pages')
             ->setSubject(lang('Pages.page'), lang('Pages.pages'))
-            ->setTranslations('page_translations', 'page_id', 'locale', PageRepository::TEXTS, ContentTranslations::locales(), ContentTranslations::crudOptions([
+            ->setTranslations('page_translations', 'page_id', 'locale', PageRepository::FORM_TEXTS, ContentTranslations::locales(), ContentTranslations::crudOptions([
                 'types' => [
-                    'title' => 'text', 'slug' => 'text', 'summary' => 'textarea', 'body' => 'textarea',
+                    'title' => 'text', 'slug' => 'text', 'summary' => 'textarea',
                     'meta_title' => 'text', 'meta_description' => 'textarea', 'canonical' => 'text',
                 ],
                 'rules' => [
                     'title'            => 'required|max_length[190]',
                     'slug'             => ['permit_empty', 'max_length[180]', 'regex_match[' . PageResolver::SLUG . ']'],
                     'summary'          => 'permit_empty|max_length[500]',
-                    'body'             => 'permit_empty|max_length[500000]',
                     'meta_title'       => 'permit_empty|max_length[190]',
                     'meta_description' => 'permit_empty|max_length[300]',
                     'canonical'        => 'permit_empty|max_length[500]|valid_url_strict[https]',
                 ],
-                'attrs' => ['body' => RichTextEditor::attrs(RichTextEditor::images('pages'))],
             ]))
             ->setRelationNN('groups', 'page_groups', 'groups', 'page_id', 'group_id', 'title', ['order' => 'title'])
             ->setRelation('author_id', 'users', 'username')
             ->fieldType('parent_id', 'select', ['options' => $tree->options($this->editedId(), $locale)])
-            ->fieldType('template', 'select', ['options' => $this->templates()])
-            ->fieldType('layout', 'select', ['options' => $this->options('layouts', PageRepository::LAYOUTS)])
             ->fieldType('visibility', 'select', ['options' => $this->options('visibilities', PageVisibility::VISIBILITIES)])
             ->fieldType('status', 'readonly')
             ->fieldType('publish_at', 'datetime')
             ->fieldType('noindex', 'boolean')
+            ->fieldType('show_title', 'boolean')
             ->fieldType('position', 'number', ['attrs' => ['min' => 0, 'max' => 9999]])
             ->callbackField('featured_image', static fn ($value, ?array $row, array $field): string => FeaturedImages::renderPicker('featured_image', $value, $field))
             ->callbackColumn('featured_image', static function ($value): string {
@@ -90,24 +92,21 @@ final class Pages extends BackendController
             })
             ->tree('parent_id', ['order' => 'position', 'label' => 'title'])
             ->columns(['title', 'path', 'status', 'visibility', 'publish_at', 'updated_at'])
-            ->addFields(['title', 'slug', 'summary', 'body', 'meta_title', 'meta_description', 'canonical', 'parent_id', 'position', 'layout', 'template', 'visibility', 'groups', 'publish_at', 'noindex', 'featured_image'])
-            ->editFields(['title', 'slug', 'summary', 'body', 'meta_title', 'meta_description', 'canonical', 'parent_id', 'position', 'layout', 'template', 'visibility', 'groups', 'status', 'publish_at', 'noindex', 'featured_image', 'author_id'])
+            ->addFields(['title', 'slug', 'parent_id', 'visibility', 'groups'])
+            ->editFields(['title', 'slug', 'summary', 'show_title', 'featured_image', 'parent_id', 'position', 'visibility', 'groups', 'status', 'publish_at', 'meta_title', 'meta_description', 'canonical', 'noindex', 'author_id'])
             ->readonlyFields(['author_id'])
             ->rowActionsMenu()
-            ->showFields(['title', 'path', 'slug', 'summary', 'body', 'meta_title', 'meta_description', 'canonical', 'parent_id', 'position', 'layout', 'template', 'visibility', 'groups', 'status', 'publish_at', 'noindex', 'featured_image', 'author_id', 'created_at', 'updated_at'])
-            ->exportColumns(['title', 'path', 'slug', 'summary', 'parent_id', 'position', 'layout', 'template', 'visibility', 'groups', 'status', 'publish_at', 'noindex', 'author_id', 'created_at', 'updated_at'])
+            ->showFields(['title', 'path', 'slug', 'summary', 'show_title', 'meta_title', 'meta_description', 'canonical', 'parent_id', 'position', 'visibility', 'groups', 'status', 'publish_at', 'noindex', 'featured_image', 'author_id', 'created_at', 'updated_at'])
+            ->exportColumns(['title', 'path', 'slug', 'summary', 'parent_id', 'position', 'visibility', 'groups', 'status', 'publish_at', 'noindex', 'author_id', 'created_at', 'updated_at'])
             ->searchFields(['title', 'slug'])
             ->filters(['status', 'visibility'])
             ->setRules([
                 'publish_at'     => 'permit_empty|valid_date',
                 'featured_image' => 'permit_empty|max_length[32]',
                 'position'   => 'permit_empty|integer|greater_than_equal_to[0]|less_than_equal_to[9999]',
-                'template'   => 'required|in_list[' . implode(',', array_keys($this->templates())) . ']',
-                'layout'     => 'permit_empty|in_list[' . implode(',', PageRepository::LAYOUTS) . ']',
                 'visibility' => 'required|in_list[' . implode(',', PageVisibility::VISIBILITIES) . ']',
             ])
-            ->setDefault('template', 'default')
-            ->setDefault('layout', 'article')
+            ->setDefault('show_title', 1)
             ->setDefault('visibility', 'public')
             ->setDefault('position', 0)
             ->setHelp('slug', lang('Pages.help.slug'))
@@ -117,29 +116,25 @@ final class Pages extends BackendController
             ->setHelp('publish_at', lang('Pages.help.publishAt'))
             ->setHelp('noindex', lang('Pages.help.noindex'))
             ->setHelp('canonical', lang('Pages.help.canonical'))
-            ->setHelp('template', lang('Pages.help.template'))
-            ->setHelp('layout', lang('Pages.help.layout'))
+            ->setHelp('show_title', lang('Pages.help.showTitle'))
             ->setHelp('featured_image', lang('Pages.help.featuredImage'))
             ->displayAs($this->labels())
             ->callbackColumn('path', fn ($value, array $row): string => $this->pathColumn($tree, (int) $row['id'], $home, $locale))
             ->callbackColumn('status', static fn ($value, array $row): string => self::statusBadge(PageVisibility::displayStatus($row)))
             ->callbackColumn('visibility', static fn ($value): string => self::visibilityBadge((string) $value))
-            ->callbackColumn('template', fn ($value): string => esc($this->templates()[(string) $value] ?? (string) $value))
-            ->callbackColumn('layout', static fn ($value): string => esc(lang('Pages.layouts.' . (in_array((string) $value, PageRepository::LAYOUTS, true) ? (string) $value : 'article'))))
-            ->callbackExport('layout', static fn ($value): string => (string) $value)
             ->callbackColumn('publish_at', static fn ($value): string => ui_date(is_string($value) ? $value : null, 'datetime'))
             ->callbackColumn('updated_at', static fn ($value): string => ui_date(is_string($value) ? $value : null, 'relative'))
             ->callbackExport('path', static fn ($value, array $row): string => (string) $tree->path((int) $row['id'], $locale))
             ->callbackExport('status', static fn ($value, array $row): string => PageVisibility::displayStatus($row))
             ->callbackExport('visibility', static fn ($value): string => (string) $value)
-            ->callbackExport('template', static fn ($value): string => (string) $value)
             ->callbackExport('publish_at', static fn ($value): string => (string) $value)
             ->callbackExport('updated_at', static fn ($value): string => (string) $value)
             ->unsortable(['path'])
             ->beforeInsert(fn (array $data): array|string => $this->beforeSave($data, $crud, null, null))
             ->beforeUpdate(fn (array $data, string $id, array $old): array|string => $this->beforeSave($data, $crud, (int) $id, $old))
-            ->afterInsert(static function (string $id) use ($me): void {
+            ->afterInsert(function (string $id) use ($me): void {
                 (new Revisions())->record((int) $id, $me, 'create');
+                $this->created = (int) $id;
             })
             ->afterUpdate(static function (string $id) use ($me): void {
                 (new Revisions())->record((int) $id, $me);
@@ -162,7 +157,40 @@ final class Pages extends BackendController
 
         $this->operations($crud);
 
-        return $this->renderCrud($crud);
+        // The edit form is the "Page" tab of the page's editor (D-67-01).
+        $edited = $this->editedId();
+
+        if ($edited !== null) {
+            $crud->setLayout('Modules\Pages\Views\editor\page_settings', 'pageForm')
+                ->setLayoutData(['layout' => theme_layout('backend'), 'tabs' => self::tabs($edited, 'page')]);
+        }
+
+        $result = $this->renderCrud($crud);
+
+        // A new page opens the section editor on a new Text section (D-67-01).
+        if ($this->created !== null && $result instanceof RedirectResponse) {
+            return redirect()->to(backend_url('pages/' . $this->created . '/sections/new/pages.text'))->with('success', lang('Pages.createdOk'));
+        }
+
+        return $result;
+    }
+
+    /**
+     * The tab bar of a page's editor (D-67-01): Content (the sections), Page (settings and meta)
+     * and Revisions, each a link; `$active` is `content`, `page` or `revisions`.
+     */
+    public static function tabs(int $pageId, string $active): string
+    {
+        $masked = rawurlencode(Crud::idForUrl($pageId, 'pages'));
+
+        return theme_view('Modules\Pages\Views\editor\tabs', [
+            'active' => $active,
+            'tabs'   => [
+                'content'   => ['url' => backend_url('pages/' . $pageId . '/sections'), 'label' => lang('Pages.tabs.content'), 'icon' => 'bi bi-layout-text-window-reverse'],
+                'page'      => ['url' => backend_url('pages/edit/' . $masked), 'label' => lang('Pages.tabs.page'), 'icon' => 'bi bi-gear'],
+                'revisions' => ['url' => backend_url('pages/revisions/' . $masked), 'label' => lang('Pages.revisions'), 'icon' => 'bi bi-clock-history'],
+            ],
+        ]);
     }
 
     private function operations(AuditedCrud $crud): void
@@ -236,7 +264,7 @@ final class Pages extends BackendController
         $crud->addOperation('sections', static fn (string $id): ResponseInterface => redirect()->to(backend_url('pages/' . (int) $id . '/sections')), [
             'method'     => 'get',
             'permission' => 'edit',
-            'label'      => lang('Pages.sections.title'),
+            'label'      => lang('Pages.tabs.content'),
             'icon'       => 'bi bi-layout-text-window-reverse',
         ]);
 
@@ -298,7 +326,9 @@ final class Pages extends BackendController
             'labels'     => $this->labels(),
         ]);
 
-        return service('response')->setBody($crud->page($html, lang('Pages.revisionsOf', [$title])));
+        $tabs = $crud->isAllowed('edit', ['id' => $id]) ? self::tabs($id, 'revisions') : '';
+
+        return service('response')->setBody($crud->page($tabs . $html, lang('Pages.revisionsOf', [$title])));
     }
 
     /**
@@ -313,9 +343,10 @@ final class Pages extends BackendController
             return;
         }
 
+        // The old body is not a field any more (D-67-01): a posted one is ignored.
         foreach ($post['kp_tr'] as $locale => $fields) {
-            if (is_array($fields) && array_key_exists('body', $fields)) {
-                $post['kp_tr'][$locale]['body'] = is_string($fields['body']) ? HtmlSanitizer::clean($fields['body']) : '';
+            if (is_array($fields)) {
+                unset($post['kp_tr'][$locale]['body']);
             }
         }
 
@@ -388,17 +419,17 @@ final class Pages extends BackendController
             $data['publish_at'] = null;
         }
 
-        if (array_key_exists('template', $data) && ! array_key_exists((string) $data['template'], $this->templates())) {
-            $data['template'] = 'default';
+        // Every page is built from sections (D-67-01): the layout and the template are not edited.
+        unset($data['layout'], $data['template']);
+
+        if ($id === null) {
+            $data['layout']     = 'sections';
+            $data['template']   = 'default';
+            $data['show_title'] = 1;
         }
 
-        // The layout (D-45-01): optional in a post; a new page is an article.
-        if (array_key_exists('layout', $data) && ! in_array((string) $data['layout'], PageRepository::LAYOUTS, true)) {
-            unset($data['layout']);
-        }
-
-        if ($id === null && ! isset($data['layout'])) {
-            $data['layout'] = 'article';
+        if (array_key_exists('show_title', $data)) {
+            $data['show_title'] = (int) (bool) $data['show_title'];
         }
 
         return $data;
@@ -412,21 +443,6 @@ final class Pages extends BackendController
         return $id === $home ? $html . ' ' . ui_badge(lang('Pages.homeBadge'), 'primary', 'bi bi-house') : $html;
     }
 
-    /**
-     * Templates of the public theme (key => label).
-     *
-     * @return array<string, string>
-     */
-    private function templates(): array
-    {
-        $templates = [];
-
-        foreach (service('theme')->pageTemplates('public') as $key => $label) {
-            $templates[$key] = lang($label);
-        }
-
-        return $templates === [] ? ['default' => lang('Pages.defaultTemplate')] : $templates;
-    }
 
     /**
      * @param list<string> $values
@@ -451,7 +467,7 @@ final class Pages extends BackendController
     {
         $labels = [];
 
-        foreach (['title', 'path', 'slug', 'summary', 'body', 'meta_title', 'meta_description', 'canonical', 'parent_id', 'position', 'layout', 'sections', 'template', 'visibility', 'groups', 'status', 'publish_at', 'noindex', 'featured_image', 'author_id', 'created_at', 'updated_at'] as $field) {
+        foreach (['title', 'path', 'slug', 'summary', 'body', 'meta_title', 'meta_description', 'canonical', 'parent_id', 'position', 'layout', 'show_title', 'sections', 'template', 'visibility', 'groups', 'status', 'publish_at', 'noindex', 'featured_image', 'author_id', 'created_at', 'updated_at'] as $field) {
             $labels[$field] = lang('Pages.fields.' . $field);
         }
 

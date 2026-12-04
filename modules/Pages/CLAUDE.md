@@ -15,7 +15,7 @@ with restore, preview and duplicate, the home page setting, the XML sitemap and 
 - Setting `Pages.homePage` (page id, a `select` with `optionsProvider` `Settings/HomePageOptions.php`). Menu "Pages" (sidebar, order 25). Link type
   `Menu/PageLink.php`. Events `Config/Events.php` (`homePage`). No API, widgets, tasks or
   notifications yet.
-- Tables: `pages` (+ `layout`, a later migration), `page_translations`, `page_groups`,
+- Tables: `pages` (+ `layout`, + `show_title`, later migrations), `page_translations`, `page_groups`,
   `page_revisions`, `page_sections`, `page_section_translations` (one migration each).
 - Section types (`$sectionTypes`, D-45-01): `Sections/` (`HeroSection`, `LinksSection`, `CardsSection`,
   `MediaTextSection`, `CtaSection`, `TextSection`, base `PagesSectionType`), views `Views/sections/`,
@@ -66,6 +66,18 @@ with restore, preview and duplicate, the home page setting, the XML sitemap and 
   (not `noindex`); `Revisions::record()` calls `PagesSearch::sync()` (the page and its subpages),
   and so do the CRUD's `afterWrite()` and publish/unpublish. Tests `Tests/PagesSearchTest.php`.
 
+- Session 67 (D-67-01): **every page is built from sections**. Migrations `AddPageShowTitle`
+  (`pages.show_title`, default 0) and `ConvertArticlePages` (article → Text section per language,
+  `sidebar` → also `pages.subpages`; marker `from_article` in the generated sections' data for
+  `down()`). `Services/ArticleConverter.php` does the same at run time (editor opened, old revision
+  restored, CaparrellaImport, demo seeder). The editor has tabs Content / Page / Revisions
+  (`Pages::tabs()`, `Views/editor/tabs.php`; the "Page" tab is the CRUD's edit form wrapped by
+  `Views/editor/page_settings.php`, kpcrudy layout section `pageForm`). New pages: short form
+  (`addFields`), then `sections/new/pages.text`. No body/layout/template in the forms
+  (`PageRepository::FORM_TEXTS`); the layout switch route is gone. Section type
+  `Sections/SubpagesSection.php` (`pages.subpages`, uses `CurrentPage`). Template `sections`
+  prints the title block when `show_title` is on. Tests `Tests/PagesAlwaysSectionsTest.php`.
+
 ## Decisions
 
 D-20-01 decided by the owner (names and URLs as built; the home page chosen from a list of pages,
@@ -90,6 +102,9 @@ somewhere else: a file it forgets can be listed (and deleted) as unused.
 
 Session 47: D-47-01 decided (blocks, zones, `pages-blocks`, generic models), D-47-02 accepted
 (block tables of their own, `pages` prefix beside `pages-blocks`, page models, zones, footer).
+
+Session 67: D-67-01 decided (every page built from sections, overrides D-45-01 in its layouts),
+D-67-02 accepted (how it was built).
 
 Session 45: D-45-01 decided (layout, tables, `$sectionTypes`, editor URL), D-45-02 accepted (how it was built).
 

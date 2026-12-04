@@ -14,9 +14,11 @@ use Modules\Pages\Storage\FeaturedImages;
 /**
  * Renders a page through the public theme with its template (`Modules\Pages\Views\templates\<key>`,
  * overridable by themes), for the public routes, the home page and the back office's preview.
- * A page in `sections` layout (D-45-01) uses the template `sections`: its visible sections in
- * order (`SectionRenderer`) over the whole width of the public layout (`fullWidth`); a block
- * section shows its reusable block's sections (`BlockRenderer::expand()`, D-47-01).
+ * A page in `sections` layout (D-45-01; every page since D-67-01) uses the template `sections`:
+ * its visible sections in order (`SectionRenderer`) over the whole width of the public layout
+ * (`fullWidth`), after the title block when "Show the title at the top" is on; a block section
+ * shows its reusable block's sections (`BlockRenderer::expand()`, D-47-01). A page still in the
+ * old `article` layout (not migrated yet) keeps its template.
  *
  * Meta: title and description (SEO fields, else title and summary), the canonical URL (the SEO
  * field, else the page's own path, `/` for the home page) and `noindex` for pages marked so, for
@@ -58,10 +60,24 @@ final class PageRenderer
         // The theme zones' visibility rules (D-47-01) need to know which page this is.
         CurrentPage::set($id, $home);
 
+        $list = $sections ? (new BlockRenderer())->expand((new PageSections())->all($id)) : [];
+
+        // The title block (D-67-01) lines up with a first section of wide text, else the column.
+        $first = null;
+
+        foreach ($list as $section) {
+            if (! $section->hidden) {
+                $first = $section;
+
+                break;
+            }
+        }
+
         return theme_view($sections ? 'Modules\Pages\Views\templates\sections' : $this->view((string) $page['template']), [
-            'layout'      => theme_layout('public'),
-            'fullWidth'   => $sections,
-            'sections'    => $sections ? (new SectionRenderer())->render((new BlockRenderer())->expand((new PageSections())->all($id)), RenderContext::current($user, $preview)) : '',
+            'layout'       => theme_layout('public'),
+            'fullWidth'    => $sections,
+            'sections'     => $sections ? (new SectionRenderer())->render($list, RenderContext::current($user, $preview)) : '',
+            'narrowHeader' => ! ($first !== null && $first->type === 'pages.text' && ($first->values['column'] ?? '') === 'wide'),
             'meta'        => $meta,
             'title'       => (string) ($page['meta_title'] !== '' ? $page['meta_title'] : $page['title']),
             'page'        => $page,

@@ -122,7 +122,7 @@ final class PagesModuleTest extends PagesTestCase
             $migrations[] = new $class(Database::forge('tests'));
         }
 
-        $this->assertCount(12, $migrations);
+        $this->assertCount(14, $migrations);
 
         foreach (array_reverse($migrations) as $migration) {
             \assert($migration instanceof Migration);

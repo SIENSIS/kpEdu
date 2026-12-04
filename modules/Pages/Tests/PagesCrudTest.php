@@ -65,20 +65,25 @@ final class PagesCrudTest extends PagesTestCase
         $this->assertSame($before, [db_connect()->table('pages')->countAllResults(), $this->row($id), $this->text($id)], 'Nothing changed.');
     }
 
-    public function testCreatingAPageGeneratesItsSlugSanitisesTheBodyAndKeepsARevision(): void
+    public function testCreatingAPageGeneratesItsSlugOpensTheEditorAndKeepsARevision(): void
     {
         $this->editor();
 
-        $this->send('POST', 'backend/pages/add', $this->form([
+        // D-67-01: a posted body (no field any more) and layout or template are ignored.
+        $result = $this->send('POST', 'backend/pages/add', $this->form([
             'title' => 'L’escola d’estiu',
-            'body'  => '<p style="text-align:center;color:red" onclick="x()">Hola <script>alert(1)</script></p><p class="ql-align-right">Dreta</p>',
-        ]))->assertRedirect();
+            'body'  => '<p>Ignorat</p>',
+        ], ['layout' => 'article', 'template' => 'sidebar']));
 
         $text = db_connect()->table('page_translations')->where('slug', 'l-escola-d-estiu')->get()->getRowArray();
         $this->assertIsArray($text, 'Slug made from the Catalan title.');
-        $this->assertSame('<p class="text-center">Hola </p><p class="text-right">Dreta</p>', $text['body']);
+        $this->assertSame('', (string) $text['body']);
+        $result->assertRedirectTo(backend_url('pages/' . $text['page_id'] . '/sections/new/pages.text'));
 
         $page = $this->row((int) $text['page_id']);
+        $this->assertSame('sections', $page['layout'], 'Every page is built from sections.');
+        $this->assertSame('default', $page['template']);
+        $this->assertSame('1', (string) $page['show_title'], 'The title is shown at the top.');
         $this->assertSame('draft', $page['status'], 'New pages are drafts.');
         $this->assertSame((int) $this->loggedInUserId(), (int) $page['author_id']);
         $this->assertSame(1, db_connect()->table('page_revisions')->where('page_id', $page['id'])->countAllResults());
@@ -155,11 +160,12 @@ final class PagesCrudTest extends PagesTestCase
     public function testEverySaveKeepsARevisionAndARevisionCanBeRestored(): void
     {
         $this->editor();
-        $this->send('POST', 'backend/pages/add', $this->form(['title' => 'Original', 'body' => '<p>Primer text</p>']))->assertRedirect();
+        $this->send('POST', 'backend/pages/add', $this->form(['title' => 'Original', 'summary' => 'Primer text']))->assertRedirect();
         $id = (int) db_connect()->table('page_translations')->where('slug', 'original')->get()->getRowArray()['page_id'];
+        $this->send('POST', 'backend/pages/edit/' . $this->code($id), $this->form(['title' => 'Original', 'slug' => 'original', 'summary' => 'Primer text']))->assertRedirect();
 
-        $this->send('POST', 'backend/pages/edit/' . $this->code($id), $this->form(['title' => 'Canviada', 'slug' => 'original', 'body' => '<p>Segon text</p>'], ['visibility' => 'private']))->assertRedirect();
-        $revisions = db_connect()->table('page_revisions')->where('page_id', $id)->orderBy('id')->get()->getResultArray();
+        $this->send('POST', 'backend/pages/edit/' . $this->code($id), $this->form(['title' => 'Canviada', 'slug' => 'original', 'summary' => 'Segon text'], ['visibility' => 'private']))->assertRedirect();
+        $revisions = array_slice(db_connect()->table('page_revisions')->where('page_id', $id)->orderBy('id')->get()->getResultArray(), 1);
         $this->assertCount(2, $revisions);
         $this->assertSame((int) $this->loggedInUserId(), (int) $revisions[1]['user_id']);
         $this->assertContains('title.ca', json_decode($revisions[1]['changes'], true));
@@ -171,9 +177,9 @@ final class PagesCrudTest extends PagesTestCase
 
         $this->send('POST', 'backend/pages/restorerevision/' . $this->code($id), ['revision' => $revisions[0]['id']])->assertRedirect();
         $this->assertSame('Original', $this->text($id)['title']);
-        $this->assertSame('<p>Primer text</p>', $this->text($id)['body']);
+        $this->assertSame('Primer text', $this->text($id)['summary']);
         $this->assertSame('public', $this->row($id)['visibility']);
-        $this->assertSame(3, db_connect()->table('page_revisions')->where('page_id', $id)->countAllResults(), 'The restore is a new revision.');
+        $this->assertSame(4, db_connect()->table('page_revisions')->where('page_id', $id)->countAllResults(), 'The restore is a new revision.');
 
         // Another page's revision is refused.
         $other = $this->page('Una altra');
@@ -232,16 +238,18 @@ final class PagesCrudTest extends PagesTestCase
         $this->assertStringContainsString(lang('Pages.previewNotice'), $body);
     }
 
-    public function testTheBodyIsAnEditorInEveryLanguage(): void
+    public function testTheNewPageFormAsksOnlyForTheEssentials(): void
     {
         $this->editor();
         $form = $this->body('GET', 'backend/pages/add');
 
         foreach (['ca', 'es', 'en'] as $locale) {
-            $this->assertMatchesRegularExpression('/<textarea[^>]*name="kp_tr\[' . $locale . '\]\[body\]"[^>]*data-component="core\/forms\/editor"/', $form);
+            $this->assertStringContainsString('name="kp_tr[' . $locale . '][title]"', $form);
+            $this->assertStringNotContainsString('name="kp_tr[' . $locale . '][body]"', $form, 'No body (D-67-01).');
         }
 
-        $this->assertStringNotContainsString('name="status"', $form, 'New pages are drafts: no status field.');
-        $this->assertStringNotContainsString('name="author_id"', $form);
+        foreach (['layout', 'template', 'status', 'author_id', 'featured_image', 'show_title'] as $field) {
+            $this->assertStringNotContainsString('name="' . $field . '"', $form, $field);
+        }
     }
 }

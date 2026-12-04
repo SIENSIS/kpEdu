@@ -337,10 +337,16 @@ means something ("open", "closed"), write it in words next to it too.
 
 Sidebar › **Pages** (`/backend/pages`): the pages of the public website.
 
-- The form has one tab per language of the site (the site's default language is required): **Title**, **Slug** (part of the
-  address; made from the title when empty), **Summary**, **Text**, the search-engine fields
-  (**Meta title**, **Meta description**) and the featured image. Untranslated texts fall back to
-  the site's default language.
+- **Every page is built from sections**: a page with only text is a page with one **Text**
+  section. **Add** asks for the title, the parent page and the visibility, and opens the form of
+  its first Text section.
+- Editing a page has three tabs: **Content** (its sections, below), **Page** and **Revisions**.
+  **Page** has one tab per language of the site (the site's default language is required):
+  **Title**, **Slug** (part of the address; made from the title when empty), **Summary** and the
+  search-engine fields (**Meta title**, **Meta description**); then **Show the title at the top**
+  (the title, summary and featured image above the sections; turn it off when the page starts
+  with a banner or a carousel) and the **Featured image**. Untranslated texts fall back to the
+  site's default language.
 - **Parent page** places the page in a section: its address starts with the parent's.
 - **Visibility**: **Public**, **Signed-in users**, or **Groups** (only the members of the chosen
   groups).
@@ -354,19 +360,18 @@ Publishing usually needs a specific permission; an editor who cannot publish sav
 
 ### Pages built from sections
 
-A page can show its text (**Layout: Article**) or be built from **sections** (**Layout:
-Sections**): banners, quick links, cards, image and text, calls to action and text blocks, one
-under the other, over the whole width of the site. No code is needed.
+Every page is a list of **sections**: banners, quick links, cards, image and text, calls to
+action, text blocks, subpages…, one under the other, over the whole width of the site. No code is
+needed. Pages written before as plain text were turned into a page with one Text section.
 
-1. In the list of pages, open the row menu › **Sections**.
-2. If the notice says the page shows its text, press **Use sections** (the text is kept).
-3. **Add a section**, choose a kind in the gallery, fill in its form and **Save**. Use the
+1. In the list of pages, open the row menu › **Content** (or the **Content** tab of a page).
+2. **Add a section**, choose a kind in the gallery, fill in its form and **Save**. Use the
    language buttons at the top of the form to write the texts in each language; images need an
    **alternative text** (what the image shows) unless you mark them **decorative**.
-4. Change the order by dragging a section by its handle (or focus the handle and use the up and
+3. Change the order by dragging a section by its handle (or focus the handle and use the up and
    down arrows) and press **Save the order**. **Hide** keeps a section without showing it;
    **Duplicate** and **Delete** do what they say.
-5. **Preview** shows the page as it is now. Every change is kept in the page's **Revisions**,
+4. **Preview** shows the page as it is now. Every change is kept in the page's **Revisions**,
    and restoring a revision brings its sections back.
 
 #### More kinds of section

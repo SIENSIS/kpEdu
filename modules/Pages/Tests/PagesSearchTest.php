@@ -37,13 +37,15 @@ final class PagesSearchTest extends PagesTestCase
     {
         $this->editor();
 
-        $this->send('POST', 'backend/pages/add', $this->form(['title' => 'Menjador escolar', 'body' => '<p>El menú de la setmana</p>']))->assertRedirect();
+        $this->send('POST', 'backend/pages/add', $this->form(['title' => 'Menjador escolar']))->assertRedirect();
         $id = (int) db_connect()->table('page_translations')->where('title', 'Menjador escolar')->get()->getRowArray()['page_id'];
+        // Its text is a Text section (D-67-01).
+        $this->send('POST', 'backend/pages/' . $id . '/sections/save', ['type' => 'pages.text', 'f' => ['heading' => ['ca' => ''], 'text' => ['ca' => '<p>El menú de la setmana</p>'], 'column' => 'narrow']])->assertRedirect();
         $this->assertSame([], $this->find('menjador'), 'A new page is a draft: not found.');
 
         $this->send('POST', 'backend/pages/publish/' . $this->code($id))->assertRedirect();
         $this->assertSame(['page-' . $id], $this->find('menjador'));
-        $this->assertSame(['page-' . $id], $this->find('menu'), 'The body is indexed.');
+        $this->assertSame(['page-' . $id], $this->find('menu'), 'The text is indexed.');
 
         $this->send('POST', 'backend/pages/edit/' . $this->code($id), $this->form(['title' => 'Cantina', 'slug' => 'menjador-escolar']))->assertRedirect();
         $this->assertSame([], $this->find('menjador'));

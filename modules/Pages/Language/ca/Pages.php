@@ -40,10 +40,12 @@ return [
         'author_id'        => 'Autor',
         'created_at'       => 'Creada',
         'layout'           => 'Disposició',
+        'show_title'       => 'Mostra el títol a dalt',
         'sections'         => 'Seccions',
         'updated_at'       => 'Actualitzada',
     ],
     'help' => [
+        'showTitle'     => 'El títol, el resum i la imatge destacada es mostren a dalt de la pàgina, abans de les seccions. Desactiveu-ho si la pàgina comença amb un bàner o un carrusel que ja fa de capçalera.',
         'layout'        => 'Article: la pàgina mostra el seu text. Seccions: la pàgina es fa amb l’editor de seccions (bàners, enllaços, targetes…). L’altre contingut es conserva.',
         'slug'          => 'Part de l\'adreça en aquest idioma: minúscules, xifres i guions. Buit: es fa a partir del títol. Únic entre les pàgines amb el mateix pare.',
         'parent'        => 'La pàgina de la qual penja; la seva adreça comença per la del pare.',
@@ -98,6 +100,12 @@ return [
     'duplicate'         => 'Duplica',
     'duplicateConfirm'  => 'Voleu fer una còpia en esborrany d\'aquesta pàgina?',
     'duplicatedOk'      => 'S\'ha creat la còpia com a esborrany.',
+    'createdOk'         => "S'ha creat la pàgina. Escriviu-ne el text (o trieu una altra secció a «Contingut»).",
+    'tabs'              => [
+        'label'   => 'Edició de la pàgina',
+        'content' => 'Contingut',
+        'page'    => 'Pàgina',
+    ],
     'copyOf'            => '{0} (còpia)',
     'copySlug'          => 'copia',
     'homeBadge'         => 'Inici',
@@ -212,6 +220,7 @@ return [
         'media_text'   => ['label' => 'Imatge i text', 'description' => 'Una imatge a un costat i un títol, text i botó a l’altre.'],
         'cta'          => ['label' => 'Crida a l’acció', 'description' => 'Una franja de color amb un títol, un text i un botó.'],
         'text'         => ['label' => 'Text', 'description' => 'Text enriquit amb un títol opcional.'],
+        'subpages'     => ['label' => 'Subpàgines', 'description' => "La llista de les pàgines filles d'aquesta que el visitant pot llegir, amb el resum."],
         'fields'       => [
             'block' => 'Bloc',
             'testimonials' => 'Testimonis',
@@ -252,6 +261,7 @@ return [
             'columns'         => 'Columnes',
             'imageSide'       => 'Costat de la imatge',
             'column'          => 'Amplada del text',
+            'subpagesStyle'   => 'Presentació',
         ],
         'help'         => [
             'carouselLabel' => 'El llegeixen els lectors de pantalla, p. ex. «Novetats del centre».',
@@ -294,6 +304,10 @@ return [
         'columnsWidth' => [
             'narrow' => 'Columna de lectura',
             'wide'   => 'Tota l’amplada',
+        ],
+        'subpagesStyles' => [
+            'list'  => 'Llista',
+            'cards' => 'Targetes',
         ],
         'buttons'      => [
             'primary'        => 'Color principal',

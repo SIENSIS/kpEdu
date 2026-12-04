@@ -1,15 +1,21 @@
 <?php
 /**
- * Page template of a page in `sections` layout (D-45-01): its visible sections in order over the
- * whole width of the public layout (`fullWidth`: no outer container; each section adds its own).
- * The page title is the page's `<h1>` (visually hidden: the sections carry the visible headings).
+ * Page template of every page (D-45-01, D-67-01): its visible sections in order over the whole
+ * width of the public layout (`fullWidth`: no outer container; each section adds its own).
+ * With "Show the title at the top" (`show_title`, D-67-01) the title, the summary and the
+ * featured image come first in a container, as an article page showed them (not on the home
+ * page); otherwise the `<h1>` is visually hidden and the sections carry the visible headings.
  *
  * @var string                                    $layout
  * @var array<string, mixed>                      $page
  * @var string                                    $sections HTML of the sections (SectionRenderer)
  * @var list<array{label: string, url?: string}> $trail
  * @var bool                                      $preview
+ * @var bool                                      $home
+ * @var string|null                               $image    the featured image's URL
+ * @var bool                                      $narrowHeader the header in the readable column (unless the first section is a wide text)
  */
+$showTitle = (int) ($page['show_title'] ?? 0) === 1 && (! ($home ?? false) || $preview);
 ?>
 <?= $this->extend($layout) ?>
 <?= $this->section('content') ?>
@@ -30,7 +36,19 @@
     </div>
 <?php endif ?>
 <article class="page-sections">
-    <h1 class="visually-hidden"><?= esc((string) $page['title']) ?></h1>
+    <?php if ($showTitle): ?>
+        <header class="container pt-4 pb-2 page-header-block"><div class="<?= ($narrowHeader ?? true) ? 'page-column mx-auto' : '' ?>">
+            <h1 class="display-6 text-break"><?= esc((string) $page['title']) ?></h1>
+            <?php if ((string) $page['summary'] !== ''): ?>
+                <p class="lead"><?= esc((string) $page['summary']) ?></p>
+            <?php endif ?>
+            <?php if (($image ?? null) !== null): ?>
+                <?= ui_image((string) $page['featured_image'], ['class' => 'img-fluid rounded mt-2 page-image', 'sizes' => '(min-width: 1200px) 1140px, 100vw', 'lazy' => false]) ?>
+            <?php endif ?>
+        </div></header>
+    <?php else: ?>
+        <h1 class="visually-hidden"><?= esc((string) $page['title']) ?></h1>
+    <?php endif ?>
     <?php if ($sections === ''): ?>
         <div class="container py-5">
             <p class="text-body-secondary text-center mb-0"><?= esc(lang('Pages.sections.emptyPage')) ?></p>
