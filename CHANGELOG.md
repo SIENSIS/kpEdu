@@ -11,6 +11,8 @@ manifest.
 
 ### From kpskeletor (session 67, owner's request of 2026-12-03)
 
+- From kpskeletor (after session 67): "Check now" of Updates sets no time limit in the CLI (it
+  cut the PHPUnit run on CI); upstream `3b4e30b`.
 - From kpskeletor session 67: every page is built from sections, with the tabs Content / Page /
   Revisions; a new page opens its first Text section; no body, layout or template in the forms;
   "Show the title at the top" (`pages.show_title`); section type Subpages; the migration
