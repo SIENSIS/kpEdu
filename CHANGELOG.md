@@ -9,6 +9,12 @@ manifest.
 
 ## [Unreleased]
 
+### Changed (CI, 2026-12-08)
+
+- From kpskeletor (D-68-01): GitHub Actions only by hand ("Run workflow"); pull requests and
+  pushes start nothing, because the free plan's Actions storage ran out; the e2e artifact only
+  when the suite fails, kept 3 days; upstream `65ff792`.
+
 ### From kpskeletor (session 67, owner's request of 2026-12-03)
 
 - From kpskeletor (after session 67): "Check now" of Updates sets no time limit in the CLI (it
