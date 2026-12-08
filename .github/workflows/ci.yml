@@ -1,11 +1,9 @@
 name: CI
 
-# D-59-01: one run per pull request on PHP 8.3 (checks and secret scanning); MariaDB and the
-# end-to-end suite only on `main` and from the "Run workflow" button (workflow_dispatch).
+# D-68-01 (owner, 2026-12-08): only by hand, from the "Run workflow" button (workflow_dispatch):
+# the free plan's Actions storage ran out. Every job runs then (PHP 8.3, D-59-01). The checks are
+# run locally before each commit and before each deployment.
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -204,8 +202,8 @@ jobs:
           E2E_USER: admin@example.com
         run: npm run e2e
 
-      - name: Screenshots and report
-        if: always()
+      - name: Screenshots and report (only when the suite fails)
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: e2e
@@ -213,7 +211,7 @@ jobs:
             writable/e2e/screenshots
             writable/e2e/report
             writable/e2e/results
-          retention-days: 14
+          retention-days: 3
           if-no-files-found: ignore
 
   secrets:

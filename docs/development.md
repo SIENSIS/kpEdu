@@ -130,16 +130,14 @@ server queued for "Send a test".
 ## Continuous integration
 
 `.github/workflows/ci.yml` tests **PHP 8.3 only**, the supported production version (D-59-01; the
-skeleton still installs on PHP 8.2+, and PHPStan analyses for 8.2). It runs:
-
-- on every **pull request** (once, not again for the push): Checks and Secret scanning;
-- on every **push to `main`** (a merged pull request) and from the **"Run workflow"** button of
-  the CI workflow in GitHub's Actions tab (`workflow_dispatch`, any branch): every job, MariaDB
-  and the end-to-end suite included. Run it by hand on a branch before merging a change that may
-  affect MariaDB or the browser (database code, views, JavaScript).
-
-Pushes to other branches without a pull request start nothing. A newer run of the same branch
-cancels the older one.
+skeleton still installs on PHP 8.2+, and PHPStan analyses for 8.2). It runs **only by hand**
+(D-68-01): the **"Run workflow"** button of the CI workflow in GitHub's Actions tab
+(`workflow_dispatch`, any branch) runs every job, MariaDB and the end-to-end suite included.
+Pull requests and pushes start nothing, because the free plan's Actions storage ran out: run the
+checks locally before every commit (`CLAUDE.md`, "Commands") and before every deployment, and use
+the button before merging a change that may affect MariaDB or the browser (database code, views,
+JavaScript). The end-to-end screenshots and report are kept only when the suite fails, for 3
+days. A newer run of the same branch cancels the older one.
 
 | Job | What |
 |---|---|
