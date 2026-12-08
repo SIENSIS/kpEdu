@@ -362,6 +362,7 @@ questions") and from each session's report; they are answered with `deploy/decid
 | D-66-01 | 66 | Carousel: the section's "Colour over the image" decides in every theme; "Background" hidden at full width | Applied (decided) |
 | D-67-01 | 67 | Every page is built from sections, with a "Page" tab; article pages migrated (overrides D-45-01 in its layouts) | Applied (decided) |
 | D-67-02 | 67 | How session 67 builds D-67-01: `show_title`, the migration and `ArticleConverter`, the tabs, the short new-page form, `pages.subpages`, page templates deprecated | Accepted (proposal) |
+| D-68-01 | — | GitHub Actions only by hand (workflow_dispatch): the free plan's Actions storage ran out | Applied (decided) |
 
 ## D-00-01 — Branch names and pushing to `main`
 
@@ -3918,3 +3919,16 @@ questions") and from each session's report; they are answered with `deploy/decid
 - **Alternatives:** keep old pages as articles until opened; drop the `body` column; a
   "Subpages" option in the Page tab instead of a section type.
 - **Status:** Accepted (proposal)
+
+## D-68-01 — GitHub Actions only by hand
+
+- **Where:** owner's request of 2026-12-08; `.github/workflows/ci.yml`, `docs/development.md`;
+  kpskeletor, kpEdu and siFruit.
+- **Problem:** the account's free plan includes 0.5 GB of Actions storage per month and it was
+  used up (about 4 GB of run artifacts across the three repositories: mostly the e2e screenshots
+  and reports, plus caches).
+- **Decision (2026-12-08):** the CI runs only from the "Run workflow" button (`workflow_dispatch`);
+  pull requests and pushes start nothing (overrides D-59-01's triggers; PHP 8.3 only stays). The
+  checks run locally before each commit (`CLAUDE.md`) and before each deployment. The e2e
+  artifact is uploaded only when the suite fails, kept 3 days.
+- **Status:** Applied (decided)
