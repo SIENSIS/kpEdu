@@ -20,6 +20,9 @@ keeps it 30 days):
 - `kpEdu/gestio/`: `specification.md` (what kpEdu must do), `plan.md` (the sessions),
   `progress.md` (status of every session, its branch and pull request, notes for the next one)
   and `decisions.md` (the project's decisions, IDs `P-NN-MM`, Open/Decided/Applied).
+- `kpEdu/private/`: the owner's internal documents (colleagues' comments, PDF exports of
+  presentations, screenshots…). **Never scan, list or read it**, and never use it as a source,
+  unless the owner names a file in it.
 
 Each session merges the finished session branches into `main` first. If the Drive connector is
 not available in a session, stop and tell the owner: never write the management into the
