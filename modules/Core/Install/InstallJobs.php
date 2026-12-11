@@ -15,7 +15,9 @@ use JsonException;
  *   parameters, the percentage, the log (language keys and parameters, never secrets), the
  *   language of the page that started it and the non-secret result shown by the result page.
  * - `<id>.secrets.json`: the one-time values of the result page (the `.env` content to copy, the
- *   demo users' passwords), deleted the first time they are read (`takeSecrets()`).
+ *   demo users' passwords), deleted the first time they are read (`takeSecrets()`); while a
+ *   `.env` to copy has not been created yet, the result page reads them without deleting them
+ *   (`peekSecrets()`) and deletes them once the file is there and matches.
  * - `running.lock`: only one installation at a time (`lock()`); a stale lock older than the TTL
  *   is ignored.
  *
@@ -165,6 +167,23 @@ final class InstallJobs
 
         $data = json_decode((string) @file_get_contents($this->secretsFile($id)), true);
         @unlink($this->secretsFile($id));
+
+        return is_array($data) ? $data : null;
+    }
+
+    /**
+     * The one-time values without deleting them: the `.env` content stays on the result page until
+     * the operator has created the file (the job's TTL still applies).
+     *
+     * @return array<string, mixed>|null
+     */
+    public function peekSecrets(string $id): ?array
+    {
+        if ($this->get($id) === null || ! is_file($this->secretsFile($id))) {
+            return null;
+        }
+
+        $data = json_decode((string) @file_get_contents($this->secretsFile($id)), true);
 
         return is_array($data) ? $data : null;
     }

@@ -126,19 +126,37 @@ final class InstallJob implements InstallProgress
 
         [$errors, $warnings] = $this->securityCheck($options->environment);
 
+        $this->step('done');
+        self::store($this->jobs, $id, $result, $page, $errors === null ? null : ['errors' => $errors, 'warnings' => $warnings]);
+        $this->jobs->unlock($id);
+
+        return $result;
+    }
+
+    /**
+     * Records a finished installation in a job: the non-secret result and, apart, the one-time
+     * values (the `.env` content to copy, the demo passwords). Also used by the in-request
+     * fallback when `.env` is left to copy, so its result page can check the file.
+     *
+     * @param array{loginUrl: string, username: string} $page
+     * @param array{errors: int, warnings: int}|null    $security
+     */
+    public static function store(InstallJobs $jobs, string $id, InstallResult $result, array $page, ?array $security = null): void
+    {
         $oneTime = ! $result->envWritten || $result->demoSecrets !== [];
 
         if ($oneTime) {
-            $this->jobs->putSecrets($id, [
+            $jobs->putSecrets($id, [
                 'env'  => $result->envWritten ? '' : $result->env,
                 'demo' => $result->demoSecrets,
             ]);
         }
 
-        $this->step('done');
-        $this->jobs->update($id, [
-            'status' => 'done',
-            'result' => [
+        $jobs->update($id, [
+            'status'  => 'done',
+            'step'    => 'done',
+            'percent' => 100,
+            'result'  => [
                 'envWritten' => $result->envWritten,
                 'oneTime'    => $oneTime,
                 'demoLoaded' => $result->demoLoaded,
@@ -147,12 +165,9 @@ final class InstallJob implements InstallProgress
                 'cronLine'   => $result->cronLine,
                 'loginUrl'   => $page['loginUrl'],
                 'username'   => $page['username'],
-                'security'   => $errors === null ? null : ['errors' => $errors, 'warnings' => $warnings],
+                'security'   => $security,
             ],
         ]);
-        $this->jobs->unlock($id);
-
-        return $result;
     }
 
     public function step(string $code, int $done = 0, int $total = 0, array $params = []): void

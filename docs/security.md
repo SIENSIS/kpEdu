@@ -52,8 +52,12 @@ server; the user interface only hides what the server also refuses.
   server (Apache, nginx + PHP-FPM) never qualifies, not even behind a proxy on the same machine
   (`Config\App::isLocalDevServer()`; `tests/feature/Security/LocalDevServerTest.php`).
 - The web server should not be able to write the project root (D-00-33): the web installer then
-  shows the `.env` content once, for the operator to save by hand (`chmod 640`, owned by the
-  deploy user, group of the web server). `.env` written by the installer is `0640`.
+  shows the `.env` content for the operator to save by hand (`chmod 640`, owned by the deploy
+  user, group of the web server), also when the root looked writable but the write failed
+  (ownership, `open_basedir`, a hosting panel). As WordPress does, the result page keeps showing
+  it (for the job's hour at most) until the operator presses "I have created the file: continue"
+  and the file exists with the generated values; it names only the keys that differ, never their
+  values, and deletes the content once the file matches. `.env` written by the installer is `0640`.
 - Passwords are never command-line options (shell history): hidden prompts or the
   `INSTALL_DB_PASSWORD` / `INSTALL_ADMIN_PASSWORD` variables. The superadmin password follows
   Shield's password rules; 2FA is offered at the end (console) or from the profile (web).
