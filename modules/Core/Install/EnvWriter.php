@@ -153,6 +153,58 @@ final class EnvWriter
         return rtrim($content) . "\n" . $line . "\n";
     }
 
+    /**
+     * The `key = value` lines of a `.env` content (comments and blank lines skipped), with the
+     * values read back as CodeIgniter's DotEnv reads them: single or double quotes removed (and
+     * `\\` / `\'` unescaped in single quotes), an unquoted value cut at ` #`.
+     *
+     * @return array<string, string>
+     */
+    public static function parse(string $content): array
+    {
+        $values = [];
+
+        foreach (preg_split('/\R/', $content) ?: [] as $line) {
+            if (preg_match('/^[ \t]*(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_.\-]*)[ \t]*=[ \t]*(.*)$/', $line, $match) !== 1) {
+                continue;
+            }
+
+            $value = rtrim($match[2]);
+
+            if (preg_match('/^\'((?:[^\'\\\\]|\\\\.)*)\'/', $value, $quoted) === 1) {
+                $value = str_replace(['\\\\', "\\'"], ['\\', "'"], $quoted[1]);
+            } elseif (preg_match('/^"((?:[^"\\\\]|\\\\.)*)"/', $value, $quoted) === 1) {
+                $value = stripcslashes($quoted[1]);
+            } else {
+                $value = trim(explode(' #', $value, 2)[0]);
+            }
+
+            $values[$match[1]] = $value;
+        }
+
+        return $values;
+    }
+
+    /**
+     * The keys of `$expected` (the content the installer generated) that `$actual` (the file the
+     * operator created) is missing or has with another value. Only key names: never values.
+     *
+     * @return list<string>
+     */
+    public static function differences(string $expected, string $actual): array
+    {
+        $have = self::parse($actual);
+        $keys = [];
+
+        foreach (self::parse($expected) as $key => $value) {
+            if (! array_key_exists($key, $have) || $have[$key] !== $value) {
+                $keys[] = $key;
+            }
+        }
+
+        return $keys;
+    }
+
     private function template(): string
     {
         $path = $this->templatePath ?? ROOTPATH . 'env';

@@ -10,6 +10,7 @@ use CodeIgniter\HTTP\ResponseInterface;
 use Config\Services;
 use Modules\Core\Frontend\AssetManifest;
 use Modules\Core\Frontend\AssetPublisher;
+use Modules\Core\Install\EnvWriter;
 use Modules\Core\Install\Installer;
 use Modules\Core\Install\InstallException;
 use Modules\Core\Install\InstallJob;
@@ -26,8 +27,12 @@ use Throwable;
  *   database already has tables.
  * - Warns when the page is not served over HTTPS (in production the request is already
  *   redirected to HTTPS by `forceGlobalSecureRequests`).
- * - When the project root is not writable by the web server (the recommended setup), the
- *   installation still completes and the last page shows the `.env` content to copy.
+ * - When the project root is not writable by the web server (the recommended setup) or `.env`
+ *   cannot be written, the installation still completes and the result page shows the `.env`
+ *   content to copy, as WordPress does: it keeps showing it (until the job expires) until the
+ *   operator has created the file, then checks that the file has the generated values (key
+ *   names of the differences only, never values) and only then deletes the content and offers
+ *   the login.
  * - Standalone page (no theme, no settings: there is no database yet); passwords are never sent
  *   back to the form.
  * - Progress (session 39): when the page's script is running (`progress=1`) and the server can
@@ -134,6 +139,14 @@ final class WebInstaller extends BaseController
             $jobs->unlock($owner);
         }
 
+        // `.env` left to copy: kept in a job, so its result page can check the file afterwards.
+        if (! $result->envWritten && $result->env !== '') {
+            $id = $jobs->create($this->request->getLocale());
+            InstallJob::store($jobs, $id, $result, $page);
+
+            return $this->result($id);
+        }
+
         return $this->done($result, $page);
     }
 
@@ -216,8 +229,25 @@ final class WebInstaller extends BaseController
             ]);
         }
 
-        $data    = is_array($job['result'] ?? null) ? $job['result'] : [];
-        $secrets = $jobs->takeSecrets($id);
+        $data     = is_array($job['result'] ?? null) ? $job['result'] : [];
+        $envCheck = null;
+        $differs  = [];
+        $pending  = ($data['envWritten'] ?? false) !== true ? $jobs->peekSecrets($id) : null;
+        $envToCopy = is_string($pending['env'] ?? null) ? $pending['env'] : '';
+
+        if ($envToCopy !== '') {
+            // The `.env` to copy: shown until the file exists and matches, then deleted.
+            $state = service('installstate');
+
+            if (! $state->hasEnv()) {
+                $envCheck = $this->request->getGet('check') === '1' ? 'missing' : 'waiting';
+            } else {
+                $differs  = EnvWriter::differences($envToCopy, (string) @file_get_contents($state->envPath()));
+                $envCheck = $differs === [] ? 'ok' : 'mismatch';
+            }
+        }
+
+        $secrets = $envCheck === null || $envCheck === 'ok' ? $jobs->takeSecrets($id) : $pending;
         $result  = new InstallResult();
 
         $result->envWritten  = (bool) ($data['envWritten'] ?? false);
@@ -228,10 +258,14 @@ final class WebInstaller extends BaseController
         $result->pushKeysError = (string) ($data['pushKeys'] ?? '');
         $result->cronLine    = (string) ($data['cronLine'] ?? '');
 
+        if ($envCheck === 'ok') {
+            $result->env = ''; // Created and checked: no need to show it again.
+        }
+
         return $this->done($result, [
             'loginUrl' => (string) ($data['loginUrl'] ?? ''),
             'username' => (string) ($data['username'] ?? ''),
-        ], $secrets === null && ($data['oneTime'] ?? false) === true, is_array($data['security'] ?? null) ? $data['security'] : null);
+        ], $secrets === null && ($data['oneTime'] ?? false) === true, is_array($data['security'] ?? null) ? $data['security'] : null, $envCheck, $differs, $id);
     }
 
     /**
@@ -275,8 +309,10 @@ final class WebInstaller extends BaseController
     /**
      * @param array{loginUrl: string, username: string}  $page
      * @param array{errors?: mixed, warnings?: mixed}|null $security
+     * @param string|null                                  $envCheck `.env` to copy: waiting|missing|mismatch|ok (null: none)
+     * @param list<string>                                 $differs  Keys the created `.env` lacks or has with another value
      */
-    private function done(InstallResult $result, array $page, bool $secretsShown = false, ?array $security = null): string
+    private function done(InstallResult $result, array $page, bool $secretsShown = false, ?array $security = null, ?string $envCheck = null, array $differs = [], string $id = ''): string
     {
         return view('Modules\Core\Views\install\done', [
             'base'         => $this->basePath(),
@@ -286,6 +322,9 @@ final class WebInstaller extends BaseController
             'username'     => $page['username'],
             'secretsShown' => $secretsShown,
             'security'     => $security,
+            'envCheck'     => $envCheck,
+            'differs'      => $differs,
+            'checkUrl'     => $id !== '' ? site_url('install/result/' . $id) . '?check=1' : '',
         ]);
     }
 

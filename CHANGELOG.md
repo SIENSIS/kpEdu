@@ -9,6 +9,14 @@ manifest.
 
 ## [Unreleased]
 
+### Fixed (web installer, 2026-12-11)
+
+- From kpskeletor: the web installation failed on PHP-FPM servers (Plesk) with "Access denied for
+  user ''@'localhost'" (the settings service kept a connection built before the database details
+  were applied); a `.env` that cannot be written no longer fails the installation; the result page
+  keeps the `.env` to copy, with a "continue" button, until the file exists with the generated
+  values (as WordPress does); upstream `38d231b`.
+
 ### Changed (CI, 2026-12-08)
 
 - From kpskeletor (D-68-01): GitHub Actions only by hand ("Run workflow"); pull requests and

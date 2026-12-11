@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Core\Install;
 
+use CodeIgniter\Config\Factories;
 use CodeIgniter\Database\Config as DatabaseConfig;
 use Config\App;
 use Config\Database;
@@ -20,6 +21,12 @@ use ReflectionProperty;
  * objects that already read theirs are refreshed: Database (and its open default connection is
  * forgotten), Encryption (and the encrypter service), App's mask key and base URL, and the
  * kpcrudy/kpapy configs that copy the mask key.
+ *
+ * Whatever already holds the old default connection is dropped too: the settings service (its
+ * database handler keeps the connection it was built with) and the shared models. The web
+ * installer's progress page reads a setting before the job runs in the same process (PHP-FPM,
+ * `fastcgi_finish_request()`), so without this the installation went on with an empty
+ * database user ("Access denied for user ''@'localhost'").
  */
 class RuntimeConfig
 {
@@ -41,6 +48,8 @@ class RuntimeConfig
         $database          = config(Database::class);
         $database->default = (new Database())->default;
         $this->forgetConnection('default');
+        Services::resetSingle('settings');
+        Factories::reset('models');
 
         config(Encryption::class)->key = (new Encryption())->key;
         Services::resetSingle('encrypter');

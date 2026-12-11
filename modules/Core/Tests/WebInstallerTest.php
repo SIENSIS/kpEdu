@@ -280,7 +280,14 @@ final class WebInstallerTest extends CIUnitTestCase
         $response->assertSee(lang('Install.web.doneTitle'));
         $response->assertSee('encryption.key = hex2bin:');
         $this->assertFalse($this->jobs(false)->isLocked());
-        $this->assertSame([], glob($this->installState(false)->jobsPath() . '/*.json') ?: []);
+
+        // The .env to copy is kept in a finished job, so its result page can check the file.
+        $jobs = glob($this->installState(false)->jobsPath() . '/*[0-9a-f].json') ?: [];
+        $this->assertCount(1, $jobs);
+        $id = basename($jobs[0], '.json');
+        $this->assertSame('done', $this->jobs(false)->get($id)['status'] ?? null);
+        $this->assertStringContainsString(esc(site_url('install/result/' . $id) . '?check=1', 'attr'), (string) $response->getBody());
+        $response->assertSee(lang('Install.web.envContinue'));
     }
 
     public function testSecondPostWhileRunningIsRefused(): void
@@ -366,22 +373,21 @@ final class WebInstallerTest extends CIUnitTestCase
 
     public function testResultPageShowsTheOneTimeValuesOnceAlsoOnceInstalled(): void
     {
-        $this->unconfigured(false);
-        $jobs = $this->jobs(false);
+        $this->unconfigured();
+        $jobs = $this->jobs();
         $id   = $jobs->create('en');
-        $jobs->putSecrets($id, ['env' => "CI_ENVIRONMENT = production\nencryption.key = hex2bin:0123\n", 'demo' => ['editor (editor@example.com)' => 'Demo-Secret-1']]);
+        $jobs->putSecrets($id, ['env' => '', 'demo' => ['editor (editor@example.com)' => 'Demo-Secret-1']]);
         $jobs->update($id, ['status' => 'done', 'step' => 'done', 'percent' => 100, 'result' => [
-            'envWritten' => false, 'oneTime' => true, 'demoLoaded' => ['Auth'], 'demoError' => '', 'cronLine' => '* * * * * spark schedule:run',
+            'envWritten' => true, 'oneTime' => true, 'demoLoaded' => ['Auth'], 'demoError' => '', 'cronLine' => '* * * * * spark schedule:run',
             'loginUrl' => 'https://intranet.example.com/login', 'username' => 'owner', 'security' => ['errors' => 2, 'warnings' => 3],
         ]]);
         // Installed meanwhile: the form is gone, the job's pages are not.
-        $this->installState(false)->writeLock(['installed_at' => 'now']);
+        $this->installState()->writeLock(['installed_at' => 'now']);
         $this->assertSame(404, $this->statusOf(fn (): TestResponse => $this->get('install')));
 
         $first = $this->get('install/result/' . $id);
         $first->assertOK();
         $first->assertSee(lang('Install.web.doneTitle'));
-        $first->assertSee('encryption.key = hex2bin:0123');
         $first->assertSee('Demo-Secret-1');
         $first->assertSee(lang('Install.web.securityResult', [2, 3]));
         $this->assertStringContainsString('no-store', $first->response()->getHeaderLine('Cache-Control'));
@@ -389,10 +395,59 @@ final class WebInstallerTest extends CIUnitTestCase
         $again = $this->get('install/result/' . $id);
         $again->assertOK();
         $again->assertSee(lang('Install.web.secretsShown'));
-        $again->assertDontSee('hex2bin');
         $again->assertDontSee('Demo-Secret-1');
 
         $this->assertSame('done', $this->progressOf($id)['status']);
+    }
+
+    public function testTheEnvToCopyStaysUntilTheFileExistsAndMatches(): void
+    {
+        $this->unconfigured(false);
+        $state = $this->installState(false);
+        $env   = "CI_ENVIRONMENT = production\nencryption.key = hex2bin:0123\ndatabase.default.password = 'p@ss w0rd'\n";
+        $jobs  = $this->jobs(false);
+        $id    = $jobs->create('en');
+        $jobs->putSecrets($id, ['env' => $env, 'demo' => ['editor (editor@example.com)' => 'Demo-Secret-1']]);
+        $jobs->update($id, ['status' => 'done', 'step' => 'done', 'percent' => 100, 'result' => [
+            'envWritten' => false, 'oneTime' => true, 'demoLoaded' => ['Auth'], 'demoError' => '', 'cronLine' => '* * * * * spark schedule:run',
+            'loginUrl' => 'https://intranet.example.com/login', 'username' => 'owner', 'security' => null,
+        ]]);
+        $state->writeLock(['installed_at' => 'now']);
+
+        // Shown with the button, and again on every visit while the file does not exist.
+        foreach (['', '?check=1'] as $query) {
+            $page = $this->get('install/result/' . $id . $query);
+            $page->assertOK();
+            $page->assertSee('encryption.key = hex2bin:0123');
+            $page->assertSee('Demo-Secret-1');
+            $page->assertSee(lang('Install.web.envContinue'));
+            $page->assertDontSee(lang('Install.web.login'));
+        }
+        $page->assertSee(lang('Install.web.envMissing', [$state->envPath()]));
+
+        // A file with other values: the differing key names, never the values.
+        if (! is_dir(dirname($state->envPath()))) {
+            mkdir(dirname($state->envPath()), 0700, true);
+        }
+        file_put_contents($state->envPath(), "CI_ENVIRONMENT = production\nencryption.key = hex2bin:9999\ndatabase.default.password = 'p@ss w0rd'\n");
+        $page = $this->get('install/result/' . $id . '?check=1');
+        $page->assertSee(lang('Install.web.envMismatch', [$state->envPath(), 'encryption.key']));
+        $page->assertSee('encryption.key = hex2bin:0123');
+        $page->assertDontSee('hex2bin:9999');
+        $page->assertDontSee(lang('Install.web.login'));
+
+        // The right file (written by hand, other quoting and comments): checked, then deleted.
+        file_put_contents($state->envPath(), "# by hand\nCI_ENVIRONMENT=production\nencryption.key = 'hex2bin:0123'\ndatabase.default.password = \"p@ss w0rd\"\n");
+        $page = $this->get('install/result/' . $id . '?check=1');
+        $page->assertSee(lang('Install.web.envVerified', [$state->envPath()]));
+        $page->assertSee('Demo-Secret-1');
+        $page->assertDontSee('hex2bin:0123');
+        $page->assertSee(lang('Install.web.login'));
+        $this->assertNull($jobs->peekSecrets($id));
+
+        $again = $this->get('install/result/' . $id);
+        $again->assertSee(lang('Install.web.secretsShown'));
+        $again->assertDontSee('Demo-Secret-1');
     }
 
     public function testResultPageOfAFailedOrRunningJob(): void

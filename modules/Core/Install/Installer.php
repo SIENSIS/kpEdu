@@ -33,8 +33,8 @@ use Throwable;
  * 4. runs `modules:sync` (migrations, seeds, permissions, settings, assets);
  * 5. creates the first superadmin and fires `install.superadmin` (Auth offers 2FA);
  * 6. loads the chosen demo data (with the modules they depend on first);
- * 7. writes `.env` (or leaves it for the operator to copy when the root is not writable) and the
- *    lock file, last, so a failed installation can be repeated.
+ * 7. writes `.env` (or leaves it for the operator to copy when the root is not writable or the
+ *    write fails) and the lock file, last, so a failed installation can be repeated.
  */
 final class Installer
 {
@@ -279,12 +279,18 @@ final class Installer
             $this->step('envFile');
 
             if ($this->state->rootWritable()) {
-                $this->env->write($this->state->envPath(), $result->env);
-                $result->envWritten = true;
-                $this->progress?->log('Install.progress.envWritten');
-            } else {
-                $this->progress?->log('Install.progress.envToCopy');
+                try {
+                    $this->env->write($this->state->envPath(), $result->env);
+                    $result->envWritten = true;
+                } catch (InstallException $e) {
+                    // The check said writable but the write failed (ownership, open_basedir, a
+                    // hosting panel's rules): the content is left to copy instead of failing an
+                    // installation that is otherwise complete.
+                    log_message('warning', 'The installer could not write .env: {message}', ['message' => $e->getMessage()]);
+                }
             }
+
+            $this->progress?->log($result->envWritten ? 'Install.progress.envWritten' : 'Install.progress.envToCopy');
         }
 
         $this->step('lock');

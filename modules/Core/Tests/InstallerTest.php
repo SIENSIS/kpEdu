@@ -181,6 +181,23 @@ final class InstallerTest extends CIUnitTestCase
         $this->assertTrue($state->isConfigured());
     }
 
+    public function testAFailedEnvWriteLeavesTheEnvToCopy(): void
+    {
+        // The root looks writable, but `.env` cannot be created (here a folder holds its name).
+        $state = $this->installState();
+        mkdir($state->envPath(), 0700, true);
+
+        try {
+            $result = $this->installer($state)->install($this->options());
+        } finally {
+            rmdir($state->envPath());
+        }
+
+        $this->assertFalse($result->envWritten);
+        $this->assertStringContainsString("CI_ENVIRONMENT = production\n", $result->env);
+        $this->assertFileExists($state->lockPath(), 'the installation is complete');
+    }
+
     public function testRefusesWhenEnvExists(): void
     {
         file_put_contents($this->installRoot() . '/.env', "CI_ENVIRONMENT = development\n");
